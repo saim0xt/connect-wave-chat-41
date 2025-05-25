@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MoreVertical, Settings, UserCheck, VolumeX, Trash2, AlertTriangle, Ban, Search, Star, Archive, Pin, Download, Volume2, Bell, BellOff, Image, FileText, Share, Clock, Bot, MessageSquare, BarChart3, Folder, Reply, Calendar, Shield, QrCode } from 'lucide-react';
+import { MoreVertical, Settings, UserCheck, VolumeX, Trash2, AlertTriangle, Ban, Search, Star, Archive, Pin, Download, Volume2, Bell, BellOff, Image, FileText, Share, Clock, Bot, MessageSquare, BarChart3, Folder, Reply, Calendar, Shield, QrCode, Users, Hash, Crown } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,6 +31,10 @@ import GroupInviteManager from './GroupInviteManager';
 import CompactAdminPowers from './CompactAdminPowers';
 import CompactGroupEventScheduler from './CompactGroupEventScheduler';
 import CompactGroupInviteManager from './CompactGroupInviteManager';
+import GroupRoleManager from './GroupRoleManager';
+import MessagePinManager from './MessagePinManager';
+import GroupAnalytics from './GroupAnalytics';
+import SubGroupManager from './SubGroupManager';
 
 interface ChatOptionsMenuProps {
   chat: Chat;
@@ -73,9 +77,13 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
   const [showGroupEventScheduler, setShowGroupEventScheduler] = useState(false);
   const [showTempAdminManager, setShowTempAdminManager] = useState(false);
   const [showGroupInviteManager, setShowGroupInviteManager] = useState(false);
+  const [showAdminPowers, setShowAdminPowers] = useState(false);
+  const [showGroupRoles, setShowGroupRoles] = useState(false);
+  const [showPinnedMessages, setShowPinnedMessages] = useState(false);
+  const [showGroupAnalytics, setShowGroupAnalytics] = useState(false);
+  const [showSubGroups, setShowSubGroups] = useState(false);
   const [isPinned, setIsPinned] = useState(chat.pinned || false);
   const [isMuted, setIsMuted] = useState(chat.muted || false);
-  const [showAdminPowers, setShowAdminPowers] = useState(false);
 
   const handleItemClick = (action: () => void) => {
     action();
@@ -214,6 +222,86 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
     }
   ];
 
+  const sampleGroupMembers = [
+    { id: '1', name: 'Alice Johnson', role: 'admin' as const, joinedAt: '2024-01-15', lastActive: '2024-01-20' },
+    { id: '2', name: 'Bob Smith', role: 'moderator' as const, joinedAt: '2024-01-20', lastActive: '2024-01-19' },
+    { id: '3', name: 'Carol Davis', role: 'member' as const, joinedAt: '2024-01-25', lastActive: '2024-01-18' }
+  ];
+
+  const samplePinnedMessages = [
+    {
+      id: 101,
+      text: "Welcome to the group! Please read the guidelines in the pinned messages.",
+      senderName: 'Admin',
+      pinnedAt: '2024-01-15T10:00:00Z',
+      pinnedBy: 'Alice Johnson',
+      originalTime: '10:00 AM'
+    }
+  ];
+
+  const sampleAnalytics = {
+    totalMessages: 15420,
+    activeMembers: 127,
+    messagesThisWeek: 234,
+    peakHour: '8:00 PM',
+    topSenders: [
+      { name: 'Alice Johnson', count: 892, percentage: 25 },
+      { name: 'Bob Smith', count: 634, percentage: 18 },
+      { name: 'Carol Davis', count: 445, percentage: 12 }
+    ],
+    dailyActivity: [
+      { day: 'Mon', messages: 45, members: 20 },
+      { day: 'Tue', messages: 52, members: 23 },
+      { day: 'Wed', messages: 38, members: 18 },
+      { day: 'Thu', messages: 61, members: 25 },
+      { day: 'Fri', messages: 43, members: 19 },
+      { day: 'Sat', messages: 28, members: 15 },
+      { day: 'Sun', messages: 31, members: 16 }
+    ],
+    hourlyActivity: [
+      { hour: '00', messages: 2 }, { hour: '01', messages: 1 }, { hour: '02', messages: 0 },
+      { hour: '03', messages: 1 }, { hour: '04', messages: 0 }, { hour: '05', messages: 2 },
+      { hour: '06', messages: 8 }, { hour: '07', messages: 15 }, { hour: '08', messages: 25 },
+      { hour: '09', messages: 35 }, { hour: '10', messages: 28 }, { hour: '11', messages: 22 },
+      { hour: '12', messages: 18 }, { hour: '13', messages: 20 }, { hour: '14', messages: 24 },
+      { hour: '15', messages: 30 }, { hour: '16', messages: 32 }, { hour: '17', messages: 28 },
+      { hour: '18', messages: 35 }, { hour: '19', messages: 42 }, { hour: '20', messages: 45 },
+      { hour: '21', messages: 38 }, { hour: '22', messages: 25 }, { hour: '23', messages: 12 }
+    ],
+    messageTypes: [
+      { type: 'Text', count: 8520, color: '#8884d8' },
+      { type: 'Image', count: 3240, color: '#82ca9d' },
+      { type: 'Voice', count: 1680, color: '#ffc658' },
+      { type: 'Video', count: 980, color: '#ff7300' },
+      { type: 'Document', count: 1000, color: '#8dd1e1' }
+    ]
+  };
+
+  const sampleSubGroups = [
+    {
+      id: '1',
+      name: 'general',
+      description: 'General discussions and announcements',
+      type: 'public' as const,
+      memberCount: 45,
+      messageCount: 892,
+      isPinned: true,
+      createdAt: '2024-01-15T10:00:00Z',
+      lastActivity: '2024-01-20T15:30:00Z'
+    },
+    {
+      id: '2',
+      name: 'random',
+      description: 'Off-topic conversations and fun stuff',
+      type: 'public' as const,
+      memberCount: 32,
+      messageCount: 567,
+      isPinned: false,
+      createdAt: '2024-01-18T14:20:00Z',
+      lastActivity: '2024-01-19T09:15:00Z'
+    }
+  ];
+
   const handleSendThreadReply = (text: string) => {
     console.log('Thread reply sent:', text);
   };
@@ -258,43 +346,57 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
             <>
               <DropdownMenuItem 
                 onClick={() => {
-                  setShowAdminPowers(true);
+                  setShowGroupRoles(true);
                   setIsOpen(false);
                 }}
                 className="flex items-center space-x-3 px-4 py-3 hover:bg-purple-50 transition-colors cursor-pointer"
               >
-                <Shield className="w-5 h-5 text-purple-600" />
+                <Crown className="w-5 h-5 text-purple-600" />
                 <div>
-                  <span className="font-medium">Admin Powers</span>
-                  <p className="text-xs text-gray-500">Manage group and members</p>
+                  <span className="font-medium">Group Roles</span>
+                  <p className="text-xs text-gray-500">Manage member permissions</p>
                 </div>
               </DropdownMenuItem>
 
               <DropdownMenuItem 
                 onClick={() => {
-                  setShowGroupEventScheduler(true);
+                  setShowPinnedMessages(true);
                   setIsOpen(false);
                 }}
                 className="flex items-center space-x-3 px-4 py-3 hover:bg-blue-50 transition-colors cursor-pointer"
               >
-                <Calendar className="w-5 h-5 text-blue-600" />
+                <Pin className="w-5 h-5 text-blue-600" />
                 <div>
-                  <span className="font-medium">Schedule Event</span>
-                  <p className="text-xs text-gray-500">Create group events with RSVP</p>
+                  <span className="font-medium">Pinned Messages</span>
+                  <p className="text-xs text-gray-500">View important messages</p>
                 </div>
               </DropdownMenuItem>
 
               <DropdownMenuItem 
                 onClick={() => {
-                  setShowGroupInviteManager(true);
+                  setShowGroupAnalytics(true);
                   setIsOpen(false);
                 }}
                 className="flex items-center space-x-3 px-4 py-3 hover:bg-green-50 transition-colors cursor-pointer"
               >
-                <QrCode className="w-5 h-5 text-green-600" />
+                <BarChart3 className="w-5 h-5 text-green-600" />
                 <div>
-                  <span className="font-medium">Invite via Link/QR</span>
-                  <p className="text-xs text-gray-500">Share invite link or QR code</p>
+                  <span className="font-medium">Group Analytics</span>
+                  <p className="text-xs text-gray-500">Activity stats and insights</p>
+                </div>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem 
+                onClick={() => {
+                  setShowSubGroups(true);
+                  setIsOpen(false);
+                }}
+                className="flex items-center space-x-3 px-4 py-3 hover:bg-indigo-50 transition-colors cursor-pointer"
+              >
+                <Hash className="w-5 h-5 text-indigo-600" />
+                <div>
+                  <span className="font-medium">Sub-Groups</span>
+                  <p className="text-xs text-gray-500">Topic-based channels</p>
                 </div>
               </DropdownMenuItem>
               
@@ -774,6 +876,45 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
         onClose={() => setShowGroupInviteManager(false)}
         groupName={chat.name}
         groupId={chat.id.toString()}
+      />
+
+      <GroupRoleManager
+        isOpen={showGroupRoles}
+        onClose={() => setShowGroupRoles(false)}
+        groupName={chat.name}
+        members={sampleGroupMembers}
+        currentUserRole="admin"
+        onUpdateRole={(memberId, newRole) => console.log('Role updated:', memberId, newRole)}
+        onRemoveMember={(memberId) => console.log('Member removed:', memberId)}
+      />
+
+      <MessagePinManager
+        isOpen={showPinnedMessages}
+        onClose={() => setShowPinnedMessages(false)}
+        groupName={chat.name}
+        pinnedMessages={samplePinnedMessages}
+        onUnpinMessage={(messageId) => console.log('Message unpinned:', messageId)}
+        onJumpToMessage={(messageId) => console.log('Jump to message:', messageId)}
+        currentUserRole="admin"
+      />
+
+      <GroupAnalytics
+        isOpen={showGroupAnalytics}
+        onClose={() => setShowGroupAnalytics(false)}
+        groupName={chat.name}
+        analytics={sampleAnalytics}
+      />
+
+      <SubGroupManager
+        isOpen={showSubGroups}
+        onClose={() => setShowSubGroups(false)}
+        groupName={chat.name}
+        subGroups={sampleSubGroups}
+        currentUserRole="admin"
+        onCreateSubGroup={(subGroup) => console.log('Sub-group created:', subGroup)}
+        onEditSubGroup={(id, updates) => console.log('Sub-group edited:', id, updates)}
+        onDeleteSubGroup={(id) => console.log('Sub-group deleted:', id)}
+        onJoinSubGroup={(id) => console.log('Joined sub-group:', id)}
       />
     </>
   );
