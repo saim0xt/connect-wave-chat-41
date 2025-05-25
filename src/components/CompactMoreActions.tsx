@@ -109,32 +109,30 @@ const CompactMoreActions: React.FC = () => {
 
   return (
     <>
-      <ScrollArea className="h-full">
-        <div className="p-4">
-          <div className="grid grid-cols-2 gap-3">
-            {actions.map((action) => {
-              const IconComponent = action.icon;
-              return (
-                <button
-                  key={action.id}
-                  onClick={() => handleAction(action.id)}
-                  className="flex flex-col items-center space-y-2 p-4 bg-white hover:bg-gray-50 rounded-xl border border-gray-100 transition-all duration-200 hover:shadow-sm"
-                >
-                  <div className={`w-10 h-10 ${action.bgColor} rounded-full flex items-center justify-center`}>
-                    <IconComponent className={`w-5 h-5 ${action.color}`} />
-                  </div>
-                  <div className="text-center">
-                    <h4 className="font-medium text-gray-900 text-xs">{action.title}</h4>
-                    <p className="text-xs text-gray-500 mt-0.5">{action.description}</p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+      <div className="p-4">
+        <div className="grid grid-cols-2 gap-3">
+          {actions.map((action) => {
+            const IconComponent = action.icon;
+            return (
+              <button
+                key={action.id}
+                onClick={() => handleAction(action.id)}
+                className="flex flex-col items-center space-y-2 p-4 bg-white hover:bg-gray-50 rounded-xl border border-gray-100 transition-all duration-200 hover:shadow-sm"
+              >
+                <div className={`w-10 h-10 ${action.bgColor} rounded-full flex items-center justify-center`}>
+                  <IconComponent className={`w-5 h-5 ${action.color}`} />
+                </div>
+                <div className="text-center">
+                  <h4 className="font-medium text-gray-900 text-xs">{action.title}</h4>
+                  <p className="text-xs text-gray-500 mt-0.5">{action.description}</p>
+                </div>
+              </button>
+            );
+          })}
         </div>
-      </ScrollArea>
+      </div>
 
-      {/* Individual Action Sheets */}
+      {/* Individual Action Sheets with Scrollable Content */}
       <CompactBottomSheet
         isOpen={activeSheet !== null}
         onClose={() => setActiveSheet(null)}
