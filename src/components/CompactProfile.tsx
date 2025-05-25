@@ -68,14 +68,17 @@ const CompactProfile: React.FC = () => {
   const getSheetHeight = (sheetId: string) => {
     switch (sheetId) {
       case 'edit':
+        return 'md';
       case 'photo':
-        return 'lg';
+        return 'md';
       case 'notifications':
-      case 'privacy':
-      case 'settings':
-        return 'xl';
-      default:
         return 'lg';
+      case 'privacy':
+        return 'md';
+      case 'settings':
+        return 'md';
+      default:
+        return 'md';
     }
   };
 

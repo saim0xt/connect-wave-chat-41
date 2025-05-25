@@ -52,7 +52,7 @@ const CompactAccountSettings: React.FC = () => {
   ];
 
   return (
-    <div className="p-4 space-y-4">
+    <div className="p-3 space-y-3">
       <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
         <div className="flex items-center space-x-2">
           <Settings className="w-4 h-4 text-gray-600" />
@@ -72,8 +72,8 @@ const CompactAccountSettings: React.FC = () => {
               onClick={() => handleAction(action.id)}
               className="w-full flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors text-left"
             >
-              <div className={`w-8 h-8 ${action.bgColor} rounded-full flex items-center justify-center`}>
-                <IconComponent className={`w-4 h-4 ${action.color}`} />
+              <div className={`w-7 h-7 ${action.bgColor} rounded-full flex items-center justify-center`}>
+                <IconComponent className={`w-3.5 h-3.5 ${action.color}`} />
               </div>
               <div className="flex-1">
                 <h4 className="font-medium text-gray-900 text-sm">{action.title}</h4>
@@ -82,26 +82,6 @@ const CompactAccountSettings: React.FC = () => {
             </button>
           );
         })}
-      </div>
-
-      {/* Additional content to test scrolling */}
-      <div className="space-y-3">
-        <div className="bg-gray-50 p-3 rounded-lg">
-          <h4 className="font-medium text-gray-900 text-sm mb-1">Account Information</h4>
-          <p className="text-xs text-gray-600">View your account details</p>
-        </div>
-        <div className="bg-gray-50 p-3 rounded-lg">
-          <h4 className="font-medium text-gray-900 text-sm mb-1">Subscription</h4>
-          <p className="text-xs text-gray-600">Manage your premium subscription</p>
-        </div>
-        <div className="bg-gray-50 p-3 rounded-lg">
-          <h4 className="font-medium text-gray-900 text-sm mb-1">Connected Devices</h4>
-          <p className="text-xs text-gray-600">See all devices using your account</p>
-        </div>
-        <div className="bg-gray-50 p-3 rounded-lg">
-          <h4 className="font-medium text-gray-900 text-sm mb-1">Export Data</h4>
-          <p className="text-xs text-gray-600">Download all your data</p>
-        </div>
       </div>
     </div>
   );
