@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MoreVertical, Settings, UserCheck, VolumeX, Trash2, AlertTriangle, Ban, Search, Star, Archive, Pin, Download, Volume2, Bell, BellOff, Image, FileText, Share, Clock, Bot, MessageSquare, BarChart3, Folder, Reply } from 'lucide-react';
+import { MoreVertical, Settings, UserCheck, VolumeX, Trash2, AlertTriangle, Ban, Search, Star, Archive, Pin, Download, Volume2, Bell, BellOff, Image, FileText, Share, Clock, Bot, MessageSquare, BarChart3, Folder, Reply, Calendar, Shield, QrCode } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,6 +25,9 @@ import SummarizeChatScreen from './ai/SummarizeChatScreen';
 import ThreadView from './ThreadView';
 import PollCreator from './PollCreator';
 import GroupFilesDialog from './GroupFilesDialog';
+import GroupEventScheduler from './GroupEventScheduler';
+import TemporaryAdminManager from './TemporaryAdminManager';
+import GroupInviteManager from './GroupInviteManager';
 
 interface ChatOptionsMenuProps {
   chat: Chat;
@@ -64,6 +67,9 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
   const [showThreadView, setShowThreadView] = useState(false);
   const [showPollCreator, setShowPollCreator] = useState(false);
   const [showGroupFiles, setShowGroupFiles] = useState(false);
+  const [showGroupEventScheduler, setShowGroupEventScheduler] = useState(false);
+  const [showTempAdminManager, setShowTempAdminManager] = useState(false);
+  const [showGroupInviteManager, setShowGroupInviteManager] = useState(false);
   const [isPinned, setIsPinned] = useState(chat.pinned || false);
   const [isMuted, setIsMuted] = useState(chat.muted || false);
 
@@ -166,6 +172,16 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
     // Integrate with your message system
   };
 
+  const handleCreateEvent = (event: any) => {
+    console.log('Group event created:', event);
+    // Integrate with your message system to send event to group
+  };
+
+  const handleUpdateTempAdmins = (admins: any[]) => {
+    console.log('Temporary admins updated:', admins);
+    // Update group admin settings
+  };
+
   const sampleMessage = {
     id: 1,
     text: "Let's discuss the new project timeline and deliverables.",
@@ -210,6 +226,48 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
           {/* Group-specific features */}
           {chat.isGroup && (
             <>
+              <DropdownMenuItem 
+                onClick={() => {
+                  setShowGroupEventScheduler(true);
+                  setIsOpen(false);
+                }}
+                className="flex items-center space-x-3 px-4 py-3 hover:bg-blue-50 transition-colors cursor-pointer"
+              >
+                <Calendar className="w-5 h-5 text-blue-600" />
+                <div>
+                  <span className="font-medium">Schedule Event</span>
+                  <p className="text-xs text-gray-500">Create group events with RSVP</p>
+                </div>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem 
+                onClick={() => {
+                  setShowTempAdminManager(true);
+                  setIsOpen(false);
+                }}
+                className="flex items-center space-x-3 px-4 py-3 hover:bg-purple-50 transition-colors cursor-pointer"
+              >
+                <Shield className="w-5 h-5 text-purple-600" />
+                <div>
+                  <span className="font-medium">Temporary Admins</span>
+                  <p className="text-xs text-gray-500">Assign time-limited admin roles</p>
+                </div>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem 
+                onClick={() => {
+                  setShowGroupInviteManager(true);
+                  setIsOpen(false);
+                }}
+                className="flex items-center space-x-3 px-4 py-3 hover:bg-green-50 transition-colors cursor-pointer"
+              >
+                <QrCode className="w-5 h-5 text-green-600" />
+                <div>
+                  <span className="font-medium">Invite via Link/QR</span>
+                  <p className="text-xs text-gray-500">Share invite link or QR code</p>
+                </div>
+              </DropdownMenuItem>
+              
               <DropdownMenuItem 
                 onClick={() => {
                   setShowThreadView(true);
@@ -653,6 +711,28 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
         isOpen={showGroupFiles}
         onClose={() => setShowGroupFiles(false)}
         groupName={chat.name}
+      />
+
+      <GroupEventScheduler
+        isOpen={showGroupEventScheduler}
+        onClose={() => setShowGroupEventScheduler(false)}
+        groupName={chat.name}
+        onCreateEvent={handleCreateEvent}
+      />
+
+      <TemporaryAdminManager
+        isOpen={showTempAdminManager}
+        onClose={() => setShowTempAdminManager(false)}
+        groupName={chat.name}
+        groupParticipants={chat.participants || ['Alice Johnson', 'Bob Smith', 'Carol Davis']}
+        onUpdateTempAdmins={handleUpdateTempAdmins}
+      />
+
+      <GroupInviteManager
+        isOpen={showGroupInviteManager}
+        onClose={() => setShowGroupInviteManager(false)}
+        groupName={chat.name}
+        groupId={chat.id.toString()}
       />
     </>
   );
