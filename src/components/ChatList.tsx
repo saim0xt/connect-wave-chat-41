@@ -1,12 +1,22 @@
 import React, { useState } from 'react';
-import { Search, Camera, Edit, Pin, Archive, MoreVertical, Users, MessageCircle, Video, Phone, Plus } from 'lucide-react';
+import { Search, Camera, Edit, Pin, Archive, MoreVertical, Users, MessageCircle, Video, Phone, Plus, User } from 'lucide-react';
 import { Chat } from '../types/Message';
 
 interface ChatListProps {
   onSelectChat: (chat: Chat) => void;
+  onNewChat?: () => void;
+  onContactProfile?: () => void;
+  onNewChatActions?: () => void;
+  onChatLongPress?: (chat: Chat) => void;
 }
 
-const ChatList: React.FC<ChatListProps> = ({ onSelectChat }) => {
+const ChatList: React.FC<ChatListProps> = ({ 
+  onSelectChat, 
+  onNewChat, 
+  onContactProfile, 
+  onNewChatActions,
+  onChatLongPress 
+}) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState('all');
 
@@ -136,10 +146,30 @@ const ChatList: React.FC<ChatListProps> = ({ onSelectChat }) => {
     onSelectChat(chat);
   };
 
+  const handleChatContextMenu = (chat: Chat, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onChatLongPress?.(chat);
+  };
+
   const renderChat = (chat: Chat) => (
     <div
       key={chat.id}
       onClick={() => handleChatSelect(chat)}
+      onContextMenu={(e) => handleChatContextMenu(chat, e)}
+      onTouchStart={() => {
+        // Handle long press on mobile
+        let pressTimer = setTimeout(() => {
+          onChatLongPress?.(chat);
+        }, 500);
+        
+        const handleTouchEnd = () => {
+          clearTimeout(pressTimer);
+          document.removeEventListener('touchend', handleTouchEnd);
+        };
+        
+        document.addEventListener('touchend', handleTouchEnd);
+      }}
       className="flex items-center space-x-3 p-4 hover:bg-gradient-to-r hover:from-purple-50 hover:to-blue-50 cursor-pointer transition-all duration-200 border-b border-gray-100 group"
     >
       <div className="relative flex-shrink-0">
@@ -202,9 +232,29 @@ const ChatList: React.FC<ChatListProps> = ({ onSelectChat }) => {
               {getTotalUnread()} unread • {chats.length} chats
             </p>
           </div>
-          <button className="p-2 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-xl hover:shadow-lg transition-all duration-200">
-            <Edit className="w-5 h-5" />
-          </button>
+          <div className="flex items-center space-x-2">
+            <button 
+              onClick={onNewChat}
+              className="p-2 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-xl hover:shadow-lg transition-all duration-200"
+              title="New Chat"
+            >
+              <Edit className="w-5 h-5" />
+            </button>
+            <button 
+              onClick={onContactProfile}
+              className="p-2 bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-xl hover:shadow-lg transition-all duration-200"
+              title="Profile"
+            >
+              <User className="w-5 h-5" />
+            </button>
+            <button 
+              onClick={onNewChatActions}
+              className="p-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl hover:shadow-lg transition-all duration-200"
+              title="More Actions"
+            >
+              <Plus className="w-5 h-5" />
+            </button>
+          </div>
         </div>
 
         {/* Search Bar */}
@@ -304,10 +354,16 @@ const ChatList: React.FC<ChatListProps> = ({ onSelectChat }) => {
 
       {/* Floating Action Button */}
       <div className="absolute bottom-20 right-4 flex flex-col space-y-2">
-        <button className="w-12 h-12 bg-gradient-to-r from-green-500 to-teal-500 rounded-full shadow-xl flex items-center justify-center hover:shadow-2xl transition-all duration-200">
+        <button 
+          onClick={onNewChatActions}
+          className="w-12 h-12 bg-gradient-to-r from-green-500 to-teal-500 rounded-full shadow-xl flex items-center justify-center hover:shadow-2xl transition-all duration-200"
+        >
           <Users className="w-5 h-5 text-white" />
         </button>
-        <button className="w-14 h-14 bg-gradient-to-r from-purple-500 via-blue-500 to-indigo-600 rounded-full shadow-xl flex items-center justify-center hover:shadow-2xl transition-all duration-200">
+        <button 
+          onClick={onNewChat}
+          className="w-14 h-14 bg-gradient-to-r from-purple-500 via-blue-500 to-indigo-600 rounded-full shadow-xl flex items-center justify-center hover:shadow-2xl transition-all duration-200"
+        >
           <Plus className="w-6 h-6 text-white" />
         </button>
       </div>
