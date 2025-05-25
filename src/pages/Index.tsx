@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import ChatList from '../components/ChatList';
 import EnhancedChatWindow from '../components/EnhancedChatWindow';
@@ -7,8 +8,7 @@ import SettingsPanel from '../components/SettingsPanel';
 import EnhancedStatusPanel from '../components/EnhancedStatusPanel';
 import EnhancedCallsPanel from '../components/EnhancedCallsPanel';
 import CallingInterface from '../components/CallingInterface';
-import AIFeaturesHub from '../components/ai/AIFeaturesHub';
-import ContextAwareReplies from '../components/ai/ContextAwareReplies';
+import AIToolsTabs from '../components/ai/AIToolsTabs';
 import { MessageSquare, Users, Settings, Phone, Camera, Zap } from 'lucide-react';
 import { Chat } from '../types/Message';
 import { useCallContext } from '../App';
@@ -81,7 +81,7 @@ const Index = () => {
       case 'chats':
         return selectedChat ? (
           <div className="h-full flex flex-col">
-            <div className="flex-1">
+            <div className="flex-1 min-h-0">
               <EnhancedChatWindow 
                 chat={selectedChat} 
                 onBack={() => setSelectedChat(null)}
@@ -89,12 +89,10 @@ const Index = () => {
                 onVideoCall={(contact) => handleStartCall(contact, true)}
               />
             </div>
-            {/* AI Context-Aware Replies */}
-            <div className="p-3 border-t bg-white">
-              <ContextAwareReplies />
+            {/* AI Tools Tabs - Compact and Scrollable */}
+            <div className="flex-shrink-0">
+              <AIToolsTabs />
             </div>
-            {/* AI Features Hub */}
-            <AIFeaturesHub />
           </div>
         ) : (
           <ChatList onSelectChat={setSelectedChat} />

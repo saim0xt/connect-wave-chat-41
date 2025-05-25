@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { MessageSquare, Zap, ThumbsUp, Copy } from 'lucide-react';
+import { Zap, ThumbsUp, Copy } from 'lucide-react';
 
 interface ReplyProp {
   text: string;
@@ -13,8 +13,7 @@ const ContextAwareReplies: React.FC = () => {
   const [suggestions] = useState<ReplyProp[]>([
     { text: "Sounds great! Let me know when you're ready.", tone: 'casual', confidence: 94 },
     { text: "That works perfectly for me. Thank you!", tone: 'friendly', confidence: 89 },
-    { text: "I'll be there. Looking forward to it!", tone: 'casual', confidence: 92 },
-    { text: "Acknowledged. I will make the necessary arrangements.", tone: 'formal', confidence: 87 }
+    { text: "I'll be there. Looking forward to it!", tone: 'casual', confidence: 92 }
   ]);
 
   const getToneColor = (tone: string) => {
@@ -37,51 +36,48 @@ const ContextAwareReplies: React.FC = () => {
     console.log('Copied to clipboard:', text);
   };
 
-  if (!showSuggestions) return null;
+  if (!showSuggestions) return (
+    <div className="text-center py-4">
+      <p className="text-sm text-gray-500">Suggestion used! AI will learn from this.</p>
+      <button 
+        onClick={() => setShowSuggestions(true)}
+        className="text-xs text-purple-500 hover:text-purple-700 mt-1"
+      >
+        Show more suggestions
+      </button>
+    </div>
+  );
 
   return (
-    <div className="bg-gradient-to-r from-purple-50 to-blue-50 border border-purple-200 rounded-lg p-3 mb-3">
-      <div className="flex items-center space-x-2 mb-3">
-        <Zap className="w-4 h-4 text-purple-500" />
-        <span className="text-sm font-semibold text-gray-800">AI Smart Replies</span>
-        <button
-          onClick={() => setShowSuggestions(false)}
-          className="text-xs text-gray-500 hover:text-gray-700 ml-auto"
+    <div className="space-y-2">
+      {suggestions.map((suggestion, index) => (
+        <div
+          key={index}
+          className="bg-white border border-gray-200 rounded-lg p-2 hover:border-purple-300 transition-all duration-200 group"
         >
-          Dismiss
-        </button>
-      </div>
-      
-      <div className="space-y-2">
-        {suggestions.map((suggestion, index) => (
-          <div
-            key={index}
-            className="bg-white border border-gray-200 rounded-lg p-2 hover:border-purple-300 transition-all duration-200 group"
-          >
-            <div className="flex items-center justify-between mb-1">
-              <span className={`text-xs px-2 py-0.5 rounded ${getToneColor(suggestion.tone)}`}>
-                {suggestion.tone}
-              </span>
-              <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                <button
-                  onClick={() => handleCopySuggestion(suggestion.text)}
-                  className="p-1 text-gray-400 hover:text-gray-600"
-                  title="Copy"
-                >
-                  <Copy className="w-3 h-3" />
-                </button>
-                <span className="text-xs text-gray-500">{suggestion.confidence}%</span>
-              </div>
+          <div className="flex items-center justify-between mb-1">
+            <span className={`text-xs px-2 py-0.5 rounded ${getToneColor(suggestion.tone)}`}>
+              {suggestion.tone}
+            </span>
+            <div className="flex items-center space-x-1 opacity-0 group-hover:opacity-100 transition-opacity">
+              <button
+                onClick={() => handleCopySuggestion(suggestion.text)}
+                className="p-1 text-gray-400 hover:text-gray-600"
+                title="Copy"
+              >
+                <Copy className="w-3 h-3" />
+              </button>
+              <span className="text-xs text-gray-500">{suggestion.confidence}%</span>
             </div>
-            <button
-              onClick={() => handleUseSuggestion(suggestion)}
-              className="text-sm text-gray-700 hover:text-gray-900 text-left w-full"
-            >
-              {suggestion.text}
-            </button>
           </div>
-        ))}
-      </div>
+          <button
+            onClick={() => handleUseSuggestion(suggestion)}
+            className="text-sm text-gray-700 hover:text-gray-900 text-left w-full"
+          >
+            {suggestion.text}
+          </button>
+        </div>
+      ))}
     </div>
   );
 };
