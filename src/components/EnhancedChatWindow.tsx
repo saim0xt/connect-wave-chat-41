@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { ArrowLeft, Phone, Video, MoreVertical, Smile, Paperclip, Mic, Send, Check, CheckCheck, Image, Camera, File } from 'lucide-react';
 import { Chat, Message } from '../types/Message';
@@ -26,49 +25,44 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
   const [showAttachMenu, setShowAttachMenu] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
-      id: '0',
+      id: 1,
       text: 'Hello there!',
-      timestamp: new Date(Date.now() - 15 * 60 * 1000),
-      senderId: chat.id,
+      time: new Date(Date.now() - 15 * 60 * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      sender: 'other',
       senderName: chat.name,
-      delivered: true,
-      read: true
+      status: 'read'
     },
     {
-      id: '1',
+      id: 2,
       text: 'Hey! How are you doing today?',
-      timestamp: new Date(Date.now() - 10 * 60 * 1000),
-      senderId: chat.id,
+      time: new Date(Date.now() - 10 * 60 * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      sender: 'other',
       senderName: chat.name,
-      delivered: true,
-      read: true
+      status: 'read'
     },
     {
-      id: '2',
+      id: 3,
       text: 'I\'m doing great! Just finished a project. How about you?',
-      timestamp: new Date(Date.now() - 8 * 60 * 1000),
-      senderId: 'me',
+      time: new Date(Date.now() - 8 * 60 * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      sender: 'me',
       senderName: 'You',
-      delivered: true,
-      read: true
+      status: 'read'
     },
     {
-      id: '3',
+      id: 4,
       text: 'That\'s awesome! I\'d love to hear more about it.',
-      timestamp: new Date(Date.now() - 5 * 60 * 1000),
-      senderId: chat.id,
+      time: new Date(Date.now() - 5 * 60 * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      sender: 'other',
       senderName: chat.name,
-      delivered: true,
-      read: true
+      status: 'read'
     },
     {
-      id: '4',
+      id: 5,
       text: 'Sure! Let\'s catch up soon. Maybe we can have a video call?',
-      timestamp: new Date(Date.now() - 2 * 60 * 1000),
-      senderId: 'me',
+      time: new Date(Date.now() - 2 * 60 * 1000).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      sender: 'me',
       senderName: 'You',
-      delivered: true,
-      read: false
+      status: 'delivered'
     }
   ]);
 
@@ -85,13 +79,12 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
   const handleSendMessage = () => {
     if (inputText.trim()) {
       const newMessage: Message = {
-        id: Date.now().toString(),
+        id: Date.now(),
         text: inputText,
-        timestamp: new Date(),
-        senderId: 'me',
+        time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+        sender: 'me',
         senderName: 'You',
-        delivered: false,
-        read: false
+        status: 'sent'
       };
       
       setMessages(prev => [...prev, newMessage]);
@@ -101,7 +94,7 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
       setTimeout(() => {
         setMessages(prev => 
           prev.map(msg => 
-            msg.id === newMessage.id ? { ...msg, delivered: true } : msg
+            msg.id === newMessage.id ? { ...msg, status: 'delivered' } : msg
           )
         );
       }, 1000);
@@ -244,8 +237,8 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
         {/* Messages Area */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-gray-50 to-white">
           {messages.map((message, index) => {
-            const isOwnMessage = message.senderId === 'me';
-            const showAvatar = !isOwnMessage && (index === 0 || messages[index - 1].senderId !== message.senderId);
+            const isOwnMessage = message.sender === 'me';
+            const showAvatar = !isOwnMessage && (index === 0 || messages[index - 1].sender !== message.sender);
             
             return (
               <div
@@ -277,13 +270,13 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
                   
                   <div className={`flex items-center mt-1 space-x-1 ${isOwnMessage ? 'justify-end' : 'justify-start'}`}>
                     <span className="text-xs text-gray-500">
-                      {formatTime(message.timestamp)}
+                      {message.time}
                     </span>
                     {isOwnMessage && (
                       <div className="flex items-center">
-                        {message.read ? (
+                        {message.status === 'read' ? (
                           <CheckCheck className="w-4 h-4 text-blue-500" />
-                        ) : message.delivered ? (
+                        ) : message.status === 'delivered' ? (
                           <CheckCheck className="w-4 h-4 text-gray-400" />
                         ) : (
                           <Check className="w-4 h-4 text-gray-400" />
