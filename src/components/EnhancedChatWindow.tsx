@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowLeft, Phone, Video, MoreVertical, Smile, Paperclip, Mic, Send, Check, CheckCheck, Image, Camera, File } from 'lucide-react';
+import { ArrowLeft, Phone, Video, MoreVertical, Smile, Paperclip, Mic, Send, Check, CheckCheck, Image, Camera, File, MapPin } from 'lucide-react';
 import { Chat, Message } from '../types/Message';
 import ChatOptionsMenu from './ChatOptionsMenu';
 import ContactInfoDialog from './ContactInfoDialog';
 import MediaGalleryDialog from './MediaGalleryDialog';
+import MessageContextMenu from './MessageContextMenu';
+import LocationShare from './LocationShare';
 import { getSurname } from '../utils/nameUtils';
 
 interface EnhancedChatWindowProps {
@@ -23,6 +25,10 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
   const [showContactInfo, setShowContactInfo] = useState(false);
   const [showMediaGallery, setShowMediaGallery] = useState(false);
   const [showAttachMenu, setShowAttachMenu] = useState(false);
+  const [showLocationShare, setShowLocationShare] = useState(false);
+  const [editingMessage, setEditingMessage] = useState<number | null>(null);
+  const [editText, setEditText] = useState('');
+  const [replyingTo, setReplyingTo] = useState<Message | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 1,
@@ -84,11 +90,13 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
         time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
         sender: 'me',
         senderName: 'You',
-        status: 'sent'
+        status: 'sent',
+        replyTo: replyingTo?.id
       };
       
       setMessages(prev => [...prev, newMessage]);
       setInputText('');
+      setReplyingTo(null);
       
       // Simulate delivery
       setTimeout(() => {
@@ -141,16 +149,117 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
     console.log('Blocking contact:', chat.name);
   };
 
+  const handleReplyToMessage = (message: Message) => {
+    setReplyingTo(message);
+  };
+
+  const handleForwardMessage = (messageId: number) => {
+    console.log('Forward message:', messageId);
+  };
+
+  const handleEditMessage = (messageId: number, currentText: string) => {
+    setEditingMessage(messageId);
+    setEditText(currentText);
+  };
+
+  const saveEdit = () => {
+    if (editingMessage && editText.trim()) {
+      setMessages(prev => prev.map(msg => 
+        msg.id === editingMessage 
+          ? { 
+              ...msg, 
+              text: editText, 
+              edited: true, 
+              editedAt: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
+            } 
+          : msg
+      ));
+    }
+    setEditingMessage(null);
+    setEditText('');
+  };
+
+  const handleDeleteMessage = (messageId: number) => {
+    setMessages(prev => prev.map(msg => 
+      msg.id === messageId 
+        ? { 
+            ...msg, 
+            deleted: true, 
+            text: 'This message was deleted',
+            deletedAt: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false })
+          } 
+        : msg
+    ));
+  };
+
+  const handleDeleteForEveryone = (messageId: number) => {
+    setMessages(prev => prev.filter(msg => msg.id !== messageId));
+  };
+
+  const handleStarMessage = (messageId: number) => {
+    setMessages(prev => prev.map(msg => 
+      msg.id === messageId ? { ...msg, starred: !msg.starred } : msg
+    ));
+  };
+
+  const handleCopyMessage = (text: string) => {
+    navigator.clipboard.writeText(text);
+  };
+
+  const handleReactToMessage = (messageId: number, reaction: any) => {
+    setMessages(prev => prev.map(msg => {
+      if (msg.id === messageId) {
+        const reactions = { ...msg.reactions };
+        reactions[reaction] = (reactions[reaction] || 0) + 1;
+        return { ...msg, reactions };
+      }
+      return msg;
+    }));
+  };
+
+  const handleBumpMessage = (messageId: number) => {
+    const messageToMove = messages.find(msg => msg.id === messageId);
+    if (messageToMove) {
+      const updatedMessage = {
+        ...messageToMove,
+        id: Date.now(),
+        time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+        text: `🔄 ${messageToMove.text}`
+      };
+      setMessages(prev => [...prev, updatedMessage]);
+    }
+  };
+
+  const handleLocationShare = (duration: number, location: any) => {
+    const locationMessage: Message = {
+      id: Date.now(),
+      text: `📍 Sharing live location for ${duration} minutes`,
+      time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      sender: 'me',
+      senderName: 'You',
+      status: 'sent',
+      messageType: 'location',
+      location: {
+        latitude: location.lat,
+        longitude: location.lng,
+        address: location.address,
+        isLive: true
+      }
+    };
+    
+    setMessages(prev => [...prev, locationMessage]);
+    setShowLocationShare(false);
+    setShowAttachMenu(false);
+  };
+
   const handleAttachPhoto = () => {
     console.log('Attaching photo');
     setShowAttachMenu(false);
-    // TODO: Open camera or photo picker
   };
 
   const handleAttachFile = () => {
     console.log('Attaching file');
     setShowAttachMenu(false);
-    // TODO: Open file picker
   };
 
   const handleViewMedia = () => {
@@ -234,6 +343,29 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
           </div>
         </div>
 
+        {/* Reply Banner */}
+        {replyingTo && (
+          <div className="p-4 bg-blue-50 border-b border-blue-200 flex items-center justify-between">
+            <div className="flex items-center space-x-2">
+              <div className="w-1 h-8 bg-blue-500 rounded"></div>
+              <div>
+                <p className="text-sm font-medium text-blue-700">
+                  Replying to {replyingTo.senderName || (replyingTo.sender === 'me' ? 'You' : 'Contact')}
+                </p>
+                <p className="text-sm text-blue-600 truncate max-w-xs">
+                  {replyingTo.deleted ? 'This message was deleted' : replyingTo.text}
+                </p>
+              </div>
+            </div>
+            <button 
+              onClick={() => setReplyingTo(null)}
+              className="p-2 text-blue-500 hover:bg-blue-100 rounded-full transition-colors"
+            >
+              ×
+            </button>
+          </div>
+        )}
+
         {/* Messages Area */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-gray-50 to-white">
           {messages.map((message, index) => {
@@ -258,32 +390,117 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
                 )}
                 
                 <div className={`max-w-xs lg:max-w-md ${isOwnMessage ? 'order-1' : 'order-2'}`}>
-                  <div
-                    className={`px-4 py-3 rounded-2xl shadow-sm ${
-                      isOwnMessage
-                        ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-br-sm'
-                        : 'bg-white border border-gray-200 text-gray-900 rounded-bl-sm'
-                    }`}
-                  >
-                    <p className="text-sm leading-relaxed">{message.text}</p>
-                  </div>
-                  
-                  <div className={`flex items-center mt-1 space-x-1 ${isOwnMessage ? 'justify-end' : 'justify-start'}`}>
-                    <span className="text-xs text-gray-500">
-                      {message.time}
-                    </span>
-                    {isOwnMessage && (
-                      <div className="flex items-center">
-                        {message.status === 'read' ? (
-                          <CheckCheck className="w-4 h-4 text-blue-500" />
-                        ) : message.status === 'delivered' ? (
-                          <CheckCheck className="w-4 h-4 text-gray-400" />
-                        ) : (
-                          <Check className="w-4 h-4 text-gray-400" />
+                  {/* Reply Reference */}
+                  {message.replyTo && (
+                    <div className="mb-2 ml-4">
+                      <div className="bg-gray-100 border-l-4 border-purple-500 p-2 rounded text-xs">
+                        <p className="font-medium text-gray-600">
+                          {messages.find(m => m.id === message.replyTo)?.senderName || 'Contact'}
+                        </p>
+                        <p className="text-gray-500 truncate">
+                          {messages.find(m => m.id === message.replyTo)?.text || 'Message not found'}
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
+                  {editingMessage === message.id ? (
+                    <div className="bg-gray-100 p-4 rounded-2xl">
+                      <input
+                        value={editText}
+                        onChange={(e) => setEditText(e.target.value)}
+                        className="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500"
+                        onKeyPress={(e) => e.key === 'Enter' && saveEdit()}
+                        autoFocus
+                      />
+                      <div className="flex space-x-2 mt-3">
+                        <button 
+                          onClick={saveEdit}
+                          className="px-4 py-2 bg-purple-500 text-white rounded-xl text-sm font-medium hover:bg-purple-600 transition-colors"
+                        >
+                          Save
+                        </button>
+                        <button 
+                          onClick={() => setEditingMessage(null)}
+                          className="px-4 py-2 bg-gray-500 text-white rounded-xl text-sm font-medium hover:bg-gray-600 transition-colors"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <MessageContextMenu
+                      message={message}
+                      onReply={handleReplyToMessage}
+                      onForward={handleForwardMessage}
+                      onEdit={handleEditMessage}
+                      onDelete={handleDeleteMessage}
+                      onDeleteForEveryone={handleDeleteForEveryone}
+                      onStar={handleStarMessage}
+                      onCopy={handleCopyMessage}
+                      onReact={handleReactToMessage}
+                      onBump={handleBumpMessage}
+                    >
+                      <div
+                        className={`px-4 py-3 rounded-2xl cursor-pointer transition-all duration-200 ${
+                          isOwnMessage
+                            ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-br-sm'
+                            : 'bg-white border border-gray-200 text-gray-900 rounded-bl-sm'
+                        } ${message.deleted ? 'opacity-60 italic' : ''} shadow-sm hover:shadow-md`}
+                      >
+                        {/* Location message display */}
+                        {message.messageType === 'location' && message.location && (
+                          <div className="mb-2">
+                            <div className="bg-white/20 rounded-lg p-2 flex items-center space-x-2">
+                              <MapPin className="w-4 h-4" />
+                              <div>
+                                <p className="text-xs font-medium">Live Location</p>
+                                <p className="text-xs opacity-75">{message.location.address}</p>
+                              </div>
+                            </div>
+                          </div>
+                        )}
+
+                        <p className="text-sm leading-relaxed">{message.text}</p>
+                        
+                        <div className={`flex items-center justify-between mt-2 ${
+                          isOwnMessage ? 'text-white/80' : 'text-gray-500'
+                        }`}>
+                          <div className="flex items-center space-x-1">
+                            <span className="text-xs font-medium">{message.time}</span>
+                            {message.edited && (
+                              <span className="text-xs opacity-75">(edited)</span>
+                            )}
+                          </div>
+                          <div className="flex items-center space-x-1">
+                            {isOwnMessage && (
+                              <>
+                                {message.status === 'read' ? (
+                                  <CheckCheck className="w-4 h-4 text-blue-300" />
+                                ) : message.status === 'delivered' ? (
+                                  <CheckCheck className="w-4 h-4 text-white/60" />
+                                ) : (
+                                  <Check className="w-4 h-4 text-white/60" />
+                                )}
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Reactions */}
+                        {message.reactions && Object.keys(message.reactions).length > 0 && (
+                          <div className="flex space-x-1 mt-2">
+                            {Object.entries(message.reactions).map(([reaction, count]) => (
+                              <div key={reaction} className="bg-white/20 rounded-full px-2 py-1 text-xs flex items-center space-x-1">
+                                <span>{reaction === 'heart' ? '❤️' : reaction === 'thumbsUp' ? '👍' : reaction === 'laugh' ? '😂' : '😠'}</span>
+                                <span>{count}</span>
+                              </div>
+                            ))}
+                          </div>
                         )}
                       </div>
-                    )}
-                  </div>
+                    </MessageContextMenu>
+                  )}
                 </div>
               </div>
             );
@@ -318,6 +535,13 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
                     title="File"
                   >
                     <File className="w-5 h-5" />
+                  </button>
+                  <button 
+                    onClick={() => setShowLocationShare(true)}
+                    className="p-3 bg-red-100 text-red-600 rounded-xl hover:bg-red-200 transition-colors touch-manipulation"
+                    title="Share Location"
+                  >
+                    <MapPin className="w-5 h-5" />
                   </button>
                 </div>
               )}
@@ -357,17 +581,23 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
         isOpen={showContactInfo}
         onClose={() => setShowContactInfo(false)}
         chat={chat}
-        onCall={handleCall}
-        onVideoCall={handleVideoCall}
+        onCall={() => onCall?.({ name: chat.name })}
+        onVideoCall={() => onVideoCall?.({ name: chat.name })}
         onMessage={() => setShowContactInfo(false)}
-        onMute={handleMuteChat}
-        onBlock={handleBlockContact}
+        onMute={() => console.log('Mute chat')}
+        onBlock={() => console.log('Block contact')}
         onDelete={() => console.log('Delete contact')}
       />
 
       <MediaGalleryDialog
         isOpen={showMediaGallery}
         onClose={() => setShowMediaGallery(false)}
+      />
+
+      <LocationShare
+        isOpen={showLocationShare}
+        onClose={() => setShowLocationShare(false)}
+        onShare={handleLocationShare}
       />
     </>
   );
