@@ -6,163 +6,215 @@ const SettingsPanel = () => {
   const [notifications, setNotifications] = useState(true);
   const [currentView, setCurrentView] = useState('main');
 
-  const settingsCategories = [{
-    title: 'Account',
-    items: [{
-      icon: User,
-      label: 'Profile',
-      description: 'Name, about, phone number'
-    }, {
-      icon: Shield,
-      label: 'Privacy',
-      description: 'Block contacts, last seen'
-    }, {
-      icon: Lock,
-      label: 'Security',
-      description: 'Two-step verification'
-    }]
-  }, {
-    title: 'Chats',
-    items: [{
-      icon: Image,
-      label: 'Chat Wallpaper',
-      description: 'Customize your chat background'
-    }, {
-      icon: Moon,
-      label: 'Dark Mode',
-      description: 'Switch to dark theme',
-      toggle: true,
-      value: darkMode,
-      onChange: setDarkMode
-    }, {
-      icon: HardDrive,
-      label: 'Storage',
-      description: 'Manage local storage'
-    }]
-  }, {
-    title: 'Notifications',
-    items: [{
-      icon: Bell,
-      label: 'Message Notifications',
-      description: 'Sound, vibration, popup',
-      toggle: true,
-      value: notifications,
-      onChange: setNotifications
-    }, {
-      icon: Volume,
-      label: 'Call Notifications',
-      description: 'Ringtone and vibration'
-    }, {
-      icon: Users,
-      label: 'Group Notifications',
-      description: 'Group message settings'
-    }]
-  }, {
-    title: 'Support',
-    items: [{
-      icon: Heart,
-      label: 'Help & Feedback',
-      description: 'FAQ, contact us, privacy policy',
-      onClick: () => setCurrentView('help')
-    }]
-  }];
+  const settingsCategories = [
+    {
+      title: 'Account',
+      items: [
+        {
+          icon: User,
+          label: 'Profile',
+          description: 'Name, about, phone number'
+        },
+        {
+          icon: Shield,
+          label: 'Privacy',
+          description: 'Block contacts, last seen'
+        },
+        {
+          icon: Lock,
+          label: 'Security',
+          description: 'Two-step verification'
+        }
+      ]
+    },
+    {
+      title: 'Chats',
+      items: [
+        {
+          icon: Image,
+          label: 'Chat Wallpaper',
+          description: 'Customize your chat background'
+        },
+        {
+          icon: Moon,
+          label: 'Dark Mode',
+          description: 'Switch to dark theme',
+          toggle: true,
+          value: darkMode,
+          onChange: setDarkMode
+        },
+        {
+          icon: HardDrive,
+          label: 'Storage',
+          description: 'Manage local storage'
+        }
+      ]
+    },
+    {
+      title: 'Notifications',
+      items: [
+        {
+          icon: Bell,
+          label: 'Message Notifications',
+          description: 'Sound, vibration, popup',
+          toggle: true,
+          value: notifications,
+          onChange: setNotifications
+        },
+        {
+          icon: Volume,
+          label: 'Call Notifications',
+          description: 'Ringtone and vibration'
+        },
+        {
+          icon: Users,
+          label: 'Group Notifications',
+          description: 'Group message settings'
+        }
+      ]
+    },
+    {
+      title: 'Support',
+      items: [
+        {
+          icon: Heart,
+          label: 'Help & Feedback',
+          description: 'FAQ, contact us, privacy policy',
+          onClick: () => setCurrentView('help')
+        }
+      ]
+    }
+  ];
 
   if (currentView === 'help') {
     return (
-      <div className="h-full bg-white overflow-y-auto animate-fade-in">
-        <div className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white p-6">
-          <button 
-            onClick={() => setCurrentView('main')}
-            className="flex items-center text-white/80 hover:text-white mb-2 transition-colors duration-200 hover:scale-105"
-          >
-            <ArrowLeft className="w-4 h-4 mr-1" />
-            Back
-          </button>
-          <h1 className="text-2xl font-bold">Help & Feedback</h1>
-          <p className="text-white/80 mt-1">Get support and share your thoughts</p>
+      <div className="h-full bg-white overflow-y-auto">
+        <div className="bg-gradient-to-br from-blue-600 via-purple-600 to-indigo-700 text-white p-6 relative overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-r from-blue-600/20 to-purple-600/20 animate-pulse"></div>
+          <div className="relative z-10">
+            <button 
+              onClick={() => setCurrentView('main')}
+              className="flex items-center text-white/90 hover:text-white mb-4 transition-all duration-300 hover:scale-105 group"
+            >
+              <ArrowLeft className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform duration-300" />
+              <span className="font-medium">Back to Settings</span>
+            </button>
+            <div className="animate-fade-in">
+              <h1 className="text-3xl font-bold mb-2">Help & Feedback</h1>
+              <p className="text-white/90 text-lg">We're here to help you every step of the way</p>
+            </div>
+          </div>
+          <div className="absolute -right-20 -top-20 w-40 h-40 bg-white/10 rounded-full animate-pulse"></div>
+          <div className="absolute -left-10 -bottom-10 w-32 h-32 bg-white/5 rounded-full animate-pulse delay-300"></div>
         </div>
         
-        <div className="p-4 space-y-6">
-          <div className="grid gap-4">
+        <div className="p-6 space-y-8">
+          <div className="grid gap-6">
             <div 
               onClick={() => setCurrentView('about')}
-              className="group cursor-pointer bg-gradient-to-r from-blue-50 to-indigo-50 rounded-xl p-6 hover:from-blue-100 hover:to-indigo-100 transition-all duration-300 hover:scale-105 hover:shadow-lg border border-blue-100"
+              className="group cursor-pointer bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 rounded-2xl p-6 hover:from-blue-100 hover:via-indigo-100 hover:to-purple-100 transition-all duration-500 hover:scale-105 hover:shadow-xl border border-blue-100/50 backdrop-blur-sm animate-fade-in"
+              style={{ animationDelay: '0.1s' }}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full flex items-center justify-center shadow-md">
-                    <FileText className="w-6 h-6 text-white" />
+                  <div className="w-14 h-14 bg-gradient-to-br from-blue-500 via-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                    <FileText className="w-7 h-7 text-white" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-900 group-hover:text-blue-700 transition-colors">About ConnectWave</h3>
-                    <p className="text-sm text-gray-600">Learn more about our app and mission</p>
+                    <h3 className="text-xl font-bold text-gray-900 group-hover:text-blue-700 transition-colors duration-300">About ConnectWave</h3>
+                    <p className="text-gray-600 group-hover:text-gray-700">Learn about our mission, features, and vision</p>
                   </div>
                 </div>
-                <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-blue-600 transition-colors" />
+                <ChevronRight className="w-6 h-6 text-gray-400 group-hover:text-blue-600 group-hover:translate-x-1 transition-all duration-300" />
               </div>
             </div>
             
             <div 
               onClick={() => setCurrentView('privacy')}
-              className="group cursor-pointer bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl p-6 hover:from-green-100 hover:to-emerald-100 transition-all duration-300 hover:scale-105 hover:shadow-lg border border-green-100"
+              className="group cursor-pointer bg-gradient-to-br from-emerald-50 via-green-50 to-teal-50 rounded-2xl p-6 hover:from-emerald-100 hover:via-green-100 hover:to-teal-100 transition-all duration-500 hover:scale-105 hover:shadow-xl border border-emerald-100/50 backdrop-blur-sm animate-fade-in"
+              style={{ animationDelay: '0.2s' }}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-600 rounded-full flex items-center justify-center shadow-md">
-                    <Shield className="w-6 h-6 text-white" />
+                  <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 via-green-500 to-teal-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                    <Shield className="w-7 h-7 text-white" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-900 group-hover:text-green-700 transition-colors">Privacy Policy</h3>
-                    <p className="text-sm text-gray-600">How we protect and handle your data</p>
+                    <h3 className="text-xl font-bold text-gray-900 group-hover:text-emerald-700 transition-colors duration-300">Privacy Policy</h3>
+                    <p className="text-gray-600 group-hover:text-gray-700">Your privacy and data protection details</p>
                   </div>
                 </div>
-                <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-green-600 transition-colors" />
+                <ChevronRight className="w-6 h-6 text-gray-400 group-hover:text-emerald-600 group-hover:translate-x-1 transition-all duration-300" />
               </div>
             </div>
             
             <div 
               onClick={() => setCurrentView('terms')}
-              className="group cursor-pointer bg-gradient-to-r from-purple-50 to-violet-50 rounded-xl p-6 hover:from-purple-100 hover:to-violet-100 transition-all duration-300 hover:scale-105 hover:shadow-lg border border-purple-100"
+              className="group cursor-pointer bg-gradient-to-br from-violet-50 via-purple-50 to-fuchsia-50 rounded-2xl p-6 hover:from-violet-100 hover:via-purple-100 hover:to-fuchsia-100 transition-all duration-500 hover:scale-105 hover:shadow-xl border border-violet-100/50 backdrop-blur-sm animate-fade-in"
+              style={{ animationDelay: '0.3s' }}
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-4">
-                  <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-violet-600 rounded-full flex items-center justify-center shadow-md">
-                    <Globe className="w-6 h-6 text-white" />
+                  <div className="w-14 h-14 bg-gradient-to-br from-violet-500 via-purple-500 to-fuchsia-600 rounded-2xl flex items-center justify-center shadow-lg group-hover:scale-110 transition-transform duration-300">
+                    <Globe className="w-7 h-7 text-white" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-900 group-hover:text-purple-700 transition-colors">Terms & Conditions</h3>
-                    <p className="text-sm text-gray-600">Usage terms and community guidelines</p>
+                    <h3 className="text-xl font-bold text-gray-900 group-hover:text-violet-700 transition-colors duration-300">Terms & Conditions</h3>
+                    <p className="text-gray-600 group-hover:text-gray-700">Usage guidelines and community standards</p>
                   </div>
                 </div>
-                <ChevronRight className="w-5 h-5 text-gray-400 group-hover:text-purple-600 transition-colors" />
+                <ChevronRight className="w-6 h-6 text-gray-400 group-hover:text-violet-600 group-hover:translate-x-1 transition-all duration-300" />
               </div>
             </div>
           </div>
           
-          <div className="bg-gradient-to-r from-orange-50 to-red-50 rounded-xl p-6 border border-orange-100 animate-fade-in">
-            <div className="flex items-start space-x-4">
-              <div className="w-12 h-12 bg-gradient-to-r from-orange-500 to-red-500 rounded-full flex items-center justify-center shadow-md flex-shrink-0">
-                <Mail className="w-6 h-6 text-white" />
+          <div className="bg-gradient-to-br from-orange-50 via-red-50 to-pink-50 rounded-2xl p-8 border border-orange-100/50 backdrop-blur-sm animate-fade-in shadow-lg" style={{ animationDelay: '0.4s' }}>
+            <div className="flex items-start space-x-6">
+              <div className="w-16 h-16 bg-gradient-to-br from-orange-500 via-red-500 to-pink-600 rounded-2xl flex items-center justify-center shadow-xl flex-shrink-0 animate-pulse">
+                <Mail className="w-8 h-8 text-white" />
               </div>
               <div className="flex-1">
-                <h3 className="font-semibold text-gray-900 mb-2">Contact Support</h3>
-                <p className="text-sm text-gray-700 mb-4">
-                  Need help? Our support team is here for you 24/7. We typically respond within 2 hours.
+                <h3 className="text-2xl font-bold text-gray-900 mb-3">Need Support?</h3>
+                <p className="text-gray-700 mb-6 text-lg leading-relaxed">
+                  Our dedicated support team is available 24/7 to assist you. We typically respond within 2 hours and are committed to resolving your concerns quickly.
                 </p>
-                <div className="space-y-3">
-                  <button className="w-full bg-gradient-to-r from-orange-500 to-red-500 text-white px-4 py-3 rounded-lg font-medium hover:from-orange-600 hover:to-red-600 transition-all duration-200 hover:scale-105 shadow-md hover:shadow-lg">
-                    Send Feedback
+                <div className="space-y-4">
+                  <button className="w-full bg-gradient-to-r from-orange-500 via-red-500 to-pink-600 text-white px-6 py-4 rounded-xl text-lg font-semibold hover:from-orange-600 hover:via-red-600 hover:to-pink-700 transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl transform">
+                    <span className="flex items-center justify-center space-x-2">
+                      <Heart className="w-5 h-5" />
+                      <span>Send Feedback</span>
+                    </span>
                   </button>
-                  <div className="flex space-x-3">
-                    <button className="flex-1 bg-white border border-orange-200 text-orange-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-orange-50 transition-colors">
-                      Live Chat
+                  <div className="grid grid-cols-2 gap-4">
+                    <button className="bg-white/80 backdrop-blur-sm border-2 border-orange-200 text-orange-700 px-4 py-3 rounded-xl font-semibold hover:bg-orange-50 hover:border-orange-300 transition-all duration-300 hover:scale-105 shadow-md">
+                      💬 Live Chat
                     </button>
-                    <button className="flex-1 bg-white border border-orange-200 text-orange-700 px-4 py-2 rounded-lg text-sm font-medium hover:bg-orange-50 transition-colors">
-                      Email Us
+                    <button className="bg-white/80 backdrop-blur-sm border-2 border-orange-200 text-orange-700 px-4 py-3 rounded-xl font-semibold hover:bg-orange-50 hover:border-orange-300 transition-all duration-300 hover:scale-105 shadow-md">
+                      📧 Email Us
                     </button>
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          <div className="bg-gradient-to-br from-gray-50 to-slate-100 rounded-2xl p-6 border border-gray-200/50 animate-fade-in" style={{ animationDelay: '0.5s' }}>
+            <h3 className="text-xl font-bold text-gray-900 mb-4 flex items-center">
+              <span className="text-2xl mr-3">💡</span>
+              Quick Tips
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {[
+                "Use voice messages for faster communication",
+                "Enable dark mode for better night viewing",
+                "Customize chat wallpapers for personal touch",
+                "Set up two-factor authentication for security"
+              ].map((tip, index) => (
+                <div key={index} className="flex items-center space-x-3 p-3 bg-white rounded-lg shadow-sm border border-gray-100 hover:shadow-md transition-shadow duration-300">
+                  <div className="w-2 h-2 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full animate-pulse"></div>
+                  <span className="text-gray-700 text-sm font-medium">{tip}</span>
+                </div>
+              ))}
             </div>
           </div>
         </div>
