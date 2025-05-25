@@ -201,24 +201,33 @@ const ContactList: React.FC<ContactListProps> = ({ onSelectChat }) => {
               <div className="flex space-x-2">
                 <button 
                   onClick={(e) => handleCall(contact, e)}
-                  className="p-2 text-blue-500 hover:bg-blue-50 rounded-full transition-colors"
-                  title="Call"
+                  className="p-2 text-blue-500 hover:bg-blue-50 rounded-full transition-colors group relative"
+                  title="Audio Call"
                 >
                   <Phone className="w-5 h-5" />
+                  <span className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
+                    Call
+                  </span>
                 </button>
                 <button 
                   onClick={(e) => handleVideoCall(contact, e)}
-                  className="p-2 text-green-500 hover:bg-green-50 rounded-full transition-colors"
-                  title="Video call"
+                  className="p-2 text-green-500 hover:bg-green-50 rounded-full transition-colors group relative"
+                  title="Video Call"
                 >
                   <Video className="w-5 h-5" />
+                  <span className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
+                    Video Call
+                  </span>
                 </button>
                 <button 
                   onClick={(e) => handleMessage(contact, e)}
-                  className="p-2 text-purple-500 hover:bg-purple-50 rounded-full transition-colors"
+                  className="p-2 text-purple-500 hover:bg-purple-50 rounded-full transition-colors group relative"
                   title="Message"
                 >
                   <MessageSquare className="w-5 h-5" />
+                  <span className="absolute -top-8 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white text-xs px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 whitespace-nowrap">
+                    Message
+                  </span>
                 </button>
               </div>
             </div>
