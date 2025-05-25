@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Search, Plus, Users, Phone, MessageSquare, Video } from 'lucide-react';
 import { Chat } from '../types/Message';
@@ -5,6 +6,7 @@ import ContactInfoDialog from './ContactInfoDialog';
 import CompactBottomSheet from './CompactBottomSheet';
 import CompactAddContact from './CompactAddContact';
 import CompactCreateGroup from './CompactCreateGroup';
+import { ScrollArea } from './ui/scroll-area';
 import { useCallContext } from '../App';
 
 interface ContactListProps {
@@ -132,7 +134,7 @@ const ContactList: React.FC<ContactListProps> = ({ onSelectChat }) => {
     <>
       <div className="h-full flex flex-col bg-white">
         {/* Search Bar */}
-        <div className="p-4 border-b">
+        <div className="p-4 border-b sticky top-0 bg-white z-10">
           <div className="relative">
             <Search className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
             <input
@@ -146,7 +148,7 @@ const ContactList: React.FC<ContactListProps> = ({ onSelectChat }) => {
         </div>
 
         {/* Quick Actions */}
-        <div className="p-4 border-b bg-gray-50">
+        <div className="p-4 border-b bg-gray-50 sticky top-16 z-10">
           <div className="flex space-x-4">
             <button 
               onClick={handleAddContact}
@@ -166,7 +168,7 @@ const ContactList: React.FC<ContactListProps> = ({ onSelectChat }) => {
         </div>
 
         {/* Contact List */}
-        <div className="flex-1 overflow-y-auto">
+        <ScrollArea className="flex-1">
           <div className="p-4">
             <h3 className="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3">
               {filteredContacts.length} Contacts
@@ -201,29 +203,38 @@ const ContactList: React.FC<ContactListProps> = ({ onSelectChat }) => {
               <div className="flex space-x-2">
                 <button 
                   onClick={(e) => handleCall(contact, e)}
-                  className="p-2 text-blue-500 hover:bg-blue-50 rounded-full transition-colors"
+                  className="group relative p-2 text-blue-500 hover:bg-blue-50 rounded-full transition-colors"
                   title="Call"
                 >
                   <Phone className="w-5 h-5" />
+                  <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
+                    Call
+                  </div>
                 </button>
                 <button 
                   onClick={(e) => handleVideoCall(contact, e)}
-                  className="p-2 text-green-500 hover:bg-green-50 rounded-full transition-colors"
+                  className="group relative p-2 text-green-500 hover:bg-green-50 rounded-full transition-colors"
                   title="Video call"
                 >
                   <Video className="w-5 h-5" />
+                  <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
+                    Video Call
+                  </div>
                 </button>
                 <button 
                   onClick={(e) => handleMessage(contact, e)}
-                  className="p-2 text-purple-500 hover:bg-purple-50 rounded-full transition-colors"
+                  className="group relative p-2 text-purple-500 hover:bg-purple-50 rounded-full transition-colors"
                   title="Message"
                 >
                   <MessageSquare className="w-5 h-5" />
+                  <div className="absolute bottom-full left-1/2 transform -translate-x-1/2 mb-2 px-2 py-1 text-xs text-white bg-gray-800 rounded opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none whitespace-nowrap">
+                    Message
+                  </div>
                 </button>
               </div>
             </div>
           ))}
-        </div>
+        </ScrollArea>
       </div>
 
       {/* Contact Info Dialog */}
