@@ -40,8 +40,6 @@ const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
   onReact,
   onBump
 }) => {
-  const [showAIFeatures, setShowAIFeatures] = useState(false);
-
   const reactionEmojis = [
     { key: 'heart', emoji: '❤️', icon: Heart },
     { key: 'thumbsUp', emoji: '👍', icon: ThumbsUp },
@@ -98,37 +96,20 @@ const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
 
         <ContextMenuSeparator />
 
-        {/* AI Features Sub-menu */}
+        {/* AI Features Sub-menu - Only Translate and Improve Tone */}
         <ContextMenuSub>
           <ContextMenuSubTrigger>
             <Zap className="w-4 h-4 mr-2 text-purple-500" />
             AI Tools
           </ContextMenuSubTrigger>
           <ContextMenuSubContent className="w-48">
-            <ContextMenuItem onClick={() => handleAIAction('smart-reply')}>
-              <MessageSquare className="w-4 h-4 mr-2 text-blue-500" />
-              Smart Reply
-            </ContextMenuItem>
-            <ContextMenuItem onClick={() => handleAIAction('schedule')}>
-              <Clock className="w-4 h-4 mr-2 text-green-500" />
-              Schedule Send
-            </ContextMenuItem>
             <ContextMenuItem onClick={() => handleAIAction('translate')}>
               <Globe className="w-4 h-4 mr-2 text-orange-500" />
               Translate
             </ContextMenuItem>
-            <ContextMenuItem onClick={() => handleAIAction('auto-reply')}>
-              <Bot className="w-4 h-4 mr-2 text-indigo-500" />
-              Auto Reply
-            </ContextMenuItem>
-            <ContextMenuSeparator />
             <ContextMenuItem onClick={() => handleAIAction('improve-tone')}>
               <Edit3 className="w-4 h-4 mr-2 text-pink-500" />
               Improve Tone
-            </ContextMenuItem>
-            <ContextMenuItem onClick={() => handleAIAction('summarize')}>
-              <MessageSquare className="w-4 h-4 mr-2 text-teal-500" />
-              Summarize
             </ContextMenuItem>
           </ContextMenuSubContent>
         </ContextMenuSub>

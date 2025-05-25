@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { MoreVertical, Settings, UserCheck, VolumeX, Trash2, AlertTriangle, Ban, Search, Star, Archive, Pin, Download, Volume2, Bell, BellOff, Image, FileText, Share } from 'lucide-react';
+import { MoreVertical, Settings, UserCheck, VolumeX, Trash2, AlertTriangle, Ban, Search, Star, Archive, Pin, Download, Volume2, Bell, BellOff, Image, FileText, Share, Clock, Bot, MessageSquare } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -77,6 +77,12 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
     setIsOpen(false);
   };
 
+  const handleAIAction = (action: string) => {
+    console.log(`AI Action: ${action} for chat:`, chat.name);
+    // TODO: Implement AI actions when backend is ready
+    setIsOpen(false);
+  };
+
   const exportChatHistory = () => {
     console.log('Exporting chat history...');
     const element = document.createElement('a');
@@ -136,6 +142,42 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
               </div>
             </div>
           </DropdownMenuLabel>
+          
+          <DropdownMenuSeparator />
+          
+          {/* AI Features Section */}
+          <DropdownMenuItem 
+            onClick={() => handleAIAction('schedule-send')}
+            className="flex items-center space-x-3 px-4 py-3 hover:bg-purple-50 transition-colors cursor-pointer"
+          >
+            <Clock className="w-5 h-5 text-purple-600" />
+            <div>
+              <span className="font-medium">Schedule Send</span>
+              <p className="text-xs text-gray-500">Plan messages for later</p>
+            </div>
+          </DropdownMenuItem>
+          
+          <DropdownMenuItem 
+            onClick={() => handleAIAction('auto-reply')}
+            className="flex items-center space-x-3 px-4 py-3 hover:bg-indigo-50 transition-colors cursor-pointer"
+          >
+            <Bot className="w-5 h-5 text-indigo-600" />
+            <div>
+              <span className="font-medium">Auto-Reply</span>
+              <p className="text-xs text-gray-500">Set automatic responses</p>
+            </div>
+          </DropdownMenuItem>
+          
+          <DropdownMenuItem 
+            onClick={() => handleAIAction('summarize-chat')}
+            className="flex items-center space-x-3 px-4 py-3 hover:bg-teal-50 transition-colors cursor-pointer"
+          >
+            <MessageSquare className="w-5 h-5 text-teal-600" />
+            <div>
+              <span className="font-medium">Summarize Chat</span>
+              <p className="text-xs text-gray-500">AI-powered conversation summary</p>
+            </div>
+          </DropdownMenuItem>
           
           <DropdownMenuSeparator />
           

@@ -3,6 +3,7 @@ import { ArrowDown, Phone, Video, Send, Plus, Mic, Heart, ThumbsUp, Laugh, Angry
 import { Message, MessageReactions, Chat } from '../types/Message';
 import ChatOptionsMenu from './ChatOptionsMenu';
 import CallingInterface from './CallingInterface';
+import ContextAwareReplies from './ai/ContextAwareReplies';
 
 interface ChatWindowProps {
   chat: Chat;
@@ -13,6 +14,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
   const [message, setMessage] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
+  const [showSmartReplies, setShowSmartReplies] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 1,
@@ -68,6 +70,21 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
   const [isIncomingCall, setIsIncomingCall] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
+  // Check if we should show smart replies based on the last message
+  useEffect(() => {
+    const lastMessage = messages[messages.length - 1];
+    if (lastMessage && lastMessage.sender === 'other') {
+      setShowSmartReplies(true);
+      // Auto-hide smart replies after 10 seconds
+      const timer = setTimeout(() => {
+        setShowSmartReplies(false);
+      }, 10000);
+      return () => clearTimeout(timer);
+    } else {
+      setShowSmartReplies(false);
+    }
+  }, [messages]);
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -90,6 +107,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
       setMessage('');
       setReplyingTo(null);
       setShowAttachMenu(false);
+      setShowSmartReplies(false); // Hide smart replies when user sends a message
       
       // Simulate delivery and read status
       setTimeout(() => {
@@ -119,6 +137,11 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
         setMessages(prev => [...prev, response]);
       }, 5000);
     }
+  };
+
+  const useSuggestedReply = (suggestedText: string) => {
+    setMessage(suggestedText);
+    setShowSmartReplies(false);
   };
 
   const addReaction = (messageId: number, reaction: keyof MessageReactions) => {
@@ -593,6 +616,32 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
         
         <div ref={messagesEndRef} />
       </div>
+
+      {/* Contextual Smart Replies */}
+      {showSmartReplies && (
+        <div className="px-4 pt-2 bg-gradient-to-b from-purple-50 to-white border-t border-purple-100">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm font-medium text-purple-700">Smart Replies</span>
+            <button 
+              onClick={() => setShowSmartReplies(false)}
+              className="text-purple-400 hover:text-purple-600 touch-manipulation"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+          <div className="space-y-2 mb-3">
+            {['Sounds great! 👍', 'Thanks for letting me know', 'Sure, I can help with that'].map((reply, index) => (
+              <button
+                key={index}
+                onClick={() => useSuggestedReply(reply)}
+                className="w-full text-left bg-white border border-purple-200 rounded-lg px-3 py-2 text-sm hover:bg-purple-50 hover:border-purple-300 transition-all duration-200 text-gray-700 touch-manipulation"
+              >
+                {reply}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Enhanced Message Input */}
       <div className="p-4 bg-white border-t shadow-lg">
