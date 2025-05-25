@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import ChatList from '../components/ChatList';
 import EnhancedChatWindow from '../components/EnhancedChatWindow';
@@ -78,7 +79,7 @@ const Index = () => {
       case 'calls':
         return <CallsPanel onStartCall={handleStartCall} />;
       case 'contacts':
-        return <ContactList onSelectContact={setSelectedChat} />;
+        return <ContactList onSelectChat={setSelectedChat} />;
       case 'profile':
         return <ProfilePanel />;
       case 'settings':
