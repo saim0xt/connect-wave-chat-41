@@ -1,11 +1,10 @@
-
 import React, { useState } from 'react';
 import ChatList from '../components/ChatList';
-import ChatWindow from '../components/ChatWindow';
+import EnhancedChatWindow from '../components/EnhancedChatWindow';
 import ContactList from '../components/ContactList';
 import ProfilePanel from '../components/ProfilePanel';
 import SettingsPanel from '../components/SettingsPanel';
-import StatusPanel from '../components/StatusPanel';
+import EnhancedStatusPanel from '../components/EnhancedStatusPanel';
 import CallsPanel from '../components/CallsPanel';
 import { MessageSquare, Users, Settings, User, Phone, Camera, Zap } from 'lucide-react';
 import { Chat } from '../types/Message';
@@ -17,9 +16,9 @@ const Index = () => {
   const renderMainContent = () => {
     switch (activeView) {
       case 'chats':
-        return selectedChat ? <ChatWindow chat={selectedChat} onBack={() => setSelectedChat(null)} /> : <ChatList onSelectChat={setSelectedChat} />;
+        return selectedChat ? <EnhancedChatWindow chat={selectedChat} onBack={() => setSelectedChat(null)} /> : <ChatList onSelectChat={setSelectedChat} />;
       case 'status':
-        return <StatusPanel />;
+        return <EnhancedStatusPanel />;
       case 'calls':
         return <CallsPanel />;
       case 'contacts':
@@ -57,9 +56,9 @@ const Index = () => {
           </div>
           <div className="min-w-0">
             <h1 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-              ConnectWave
+              ConnectWave v5
             </h1>
-            <p className="text-xs font-medium text-zinc-950">Anytime anywhere</p>
+            <p className="text-xs font-medium text-zinc-950">Enterprise Messaging</p>
           </div>
         </div>
         <div className="flex items-center space-x-3 flex-shrink-0">
@@ -119,7 +118,7 @@ const Index = () => {
               onClick={() => handleViewChange(id)}
               className={`relative flex flex-col items-center space-y-1 p-3 rounded-2xl transition-all duration-300 min-w-0 ${
                 activeView === id
-                  ? 'text-white bg-gradient-to-t from-purple-500 to-blue-500 scale-105 shadow-md'
+                  ? 'text-white bg-gradient-to-t from-purple-500 to-blue-500 scale-105 shadow-lg'
                   : 'text-gray-500 hover:text-gray-700 hover:bg-gradient-to-t hover:from-gray-50 hover:to-purple-50'
               }`}
             >
