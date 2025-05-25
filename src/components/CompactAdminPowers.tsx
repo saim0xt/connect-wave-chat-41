@@ -1,10 +1,8 @@
 
 import React, { useState } from 'react';
-import { Shield, Users, Settings, Crown, Clock, Ban, Trash2, Volume2, VolumeX, MessageSquare, Edit3, UserX, UserPlus, Calendar, QrCode, Download } from 'lucide-react';
+import { Shield, Users, Settings, Crown, Clock, Ban, Trash2, Volume2, VolumeX, MessageSquare, Edit3, UserX, UserPlus } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
-import CompactGroupEventScheduler from './CompactGroupEventScheduler';
-import CompactGroupInviteManager from './CompactGroupInviteManager';
 
 interface AdminAction {
   id: string;
@@ -33,10 +31,6 @@ const CompactAdminPowers: React.FC<CompactAdminPowersProps> = ({
 }) => {
   const [selectedAction, setSelectedAction] = useState<string | null>(null);
   const [selectedParticipant, setSelectedParticipant] = useState<string>('');
-  const [muteDuration, setMuteDuration] = useState<string>('60');
-  const [tempAdminDuration, setTempAdminDuration] = useState<string>('24');
-  const [showEventScheduler, setShowEventScheduler] = useState(false);
-  const [showInviteManager, setShowInviteManager] = useState(false);
 
   const adminActions: AdminAction[] = [
     {
@@ -51,7 +45,7 @@ const CompactAdminPowers: React.FC<CompactAdminPowersProps> = ({
       id: 'remove_participant',
       icon: UserX,
       title: 'Remove Members',
-      description: 'Remove participants',
+      description: 'Remove participants from group',
       color: 'text-red-600',
       bgColor: 'bg-red-50',
       requiresConfirmation: true
@@ -59,7 +53,7 @@ const CompactAdminPowers: React.FC<CompactAdminPowersProps> = ({
     {
       id: 'promote_admin',
       icon: Crown,
-      title: 'Promote Admin',
+      title: 'Promote to Admin',
       description: 'Grant admin privileges',
       color: 'text-purple-600',
       bgColor: 'bg-purple-50'
@@ -76,7 +70,7 @@ const CompactAdminPowers: React.FC<CompactAdminPowersProps> = ({
       id: 'mute_participant',
       icon: VolumeX,
       title: 'Mute Member',
-      description: 'Restrict messaging',
+      description: 'Restrict messaging temporarily',
       color: 'text-yellow-600',
       bgColor: 'bg-yellow-50'
     },
@@ -84,39 +78,15 @@ const CompactAdminPowers: React.FC<CompactAdminPowersProps> = ({
       id: 'delete_messages',
       icon: Trash2,
       title: 'Delete Messages',
-      description: 'Remove content',
+      description: 'Remove inappropriate content',
       color: 'text-red-600',
       bgColor: 'bg-red-50'
-    },
-    {
-      id: 'schedule_event',
-      icon: Calendar,
-      title: 'Schedule Event',
-      description: 'Create group events',
-      color: 'text-blue-600',
-      bgColor: 'bg-blue-50'
-    },
-    {
-      id: 'invite_manager',
-      icon: QrCode,
-      title: 'Invite Manager',
-      description: 'QR codes & links',
-      color: 'text-green-600',
-      bgColor: 'bg-green-50'
-    },
-    {
-      id: 'export_chat',
-      icon: Download,
-      title: 'Export Chat',
-      description: 'Download history',
-      color: 'text-gray-600',
-      bgColor: 'bg-gray-50'
     },
     {
       id: 'edit_group_info',
       icon: Edit3,
       title: 'Edit Group Info',
-      description: 'Change name, photo',
+      description: 'Change name, description, photo',
       color: 'text-blue-600',
       bgColor: 'bg-blue-50'
     },
@@ -124,7 +94,7 @@ const CompactAdminPowers: React.FC<CompactAdminPowersProps> = ({
       id: 'group_settings',
       icon: Settings,
       title: 'Group Settings',
-      description: 'Privacy & permissions',
+      description: 'Privacy and permissions',
       color: 'text-gray-600',
       bgColor: 'bg-gray-50'
     }
@@ -144,47 +114,34 @@ const CompactAdminPowers: React.FC<CompactAdminPowersProps> = ({
     
     switch (actionId) {
       case 'add_participant':
-        console.log('Opening contact selector for adding participants');
+        // Open contact selector
         break;
       case 'remove_participant':
         if (selectedParticipant) {
-          console.log(`Removing participant: ${selectedParticipant} from ${groupName}`);
+          // Remove participant
         }
         break;
       case 'promote_admin':
         if (selectedParticipant) {
-          console.log(`Promoting ${selectedParticipant} to admin in ${groupName}`);
+          // Promote to admin
         }
         break;
       case 'temp_admin':
-        if (selectedParticipant) {
-          console.log(`Making ${selectedParticipant} temporary admin for ${tempAdminDuration} hours`);
-        }
+        // Open temporary admin dialog
         break;
       case 'mute_participant':
         if (selectedParticipant) {
-          console.log(`Muting ${selectedParticipant} for ${muteDuration} minutes`);
+          // Mute for specified duration
         }
         break;
       case 'delete_messages':
-        console.log('Opening message deletion interface');
-        break;
-      case 'schedule_event':
-        setShowEventScheduler(true);
-        setSelectedAction(null);
-        return;
-      case 'invite_manager':
-        setShowInviteManager(true);
-        setSelectedAction(null);
-        return;
-      case 'export_chat':
-        exportGroupData();
+        // Open message deletion interface
         break;
       case 'edit_group_info':
-        console.log('Opening group info editor');
+        // Open group info editor
         break;
       case 'group_settings':
-        console.log('Opening advanced group settings');
+        // Open advanced group settings
         break;
     }
     
@@ -193,43 +150,11 @@ const CompactAdminPowers: React.FC<CompactAdminPowersProps> = ({
     onClose();
   };
 
-  const exportGroupData = () => {
-    const groupData = {
-      groupName,
-      exportDate: new Date().toISOString(),
-      participants,
-      messages: [
-        { sender: 'System', message: `Group export for ${groupName}`, timestamp: new Date().toISOString() },
-        { sender: 'Alice Johnson', message: 'Welcome to the group!', timestamp: new Date().toISOString() },
-        { sender: 'Bob Smith', message: 'Thanks for adding me!', timestamp: new Date().toISOString() }
-      ],
-      totalMessages: 156,
-      adminSettings: {
-        currentUserRole,
-        exportedBy: 'You'
-      }
-    };
-
-    const element = document.createElement('a');
-    const file = new Blob([JSON.stringify(groupData, null, 2)], { type: 'application/json' });
-    element.href = URL.createObjectURL(file);
-    element.download = `${groupName}-export-${new Date().toISOString().split('T')[0]}.json`;
-    document.body.appendChild(element);
-    element.click();
-    document.body.removeChild(element);
-    console.log('Group data exported successfully');
-  };
-
-  const handleCreateEvent = (event: any) => {
-    console.log('Group event created:', event);
-    setShowEventScheduler(false);
-  };
-
   const renderActionDialog = () => {
     const action = adminActions.find(a => a.id === selectedAction);
     if (!action) return null;
 
-    const needsParticipantSelection = ['remove_participant', 'promote_admin', 'mute_participant', 'temp_admin'].includes(action.id);
+    const needsParticipantSelection = ['remove_participant', 'promote_admin', 'mute_participant'].includes(action.id);
 
     return (
       <Dialog open={!!selectedAction} onOpenChange={() => setSelectedAction(null)}>
@@ -265,13 +190,9 @@ const CompactAdminPowers: React.FC<CompactAdminPowersProps> = ({
             {action.id === 'temp_admin' && (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Duration (hours)
+                  Duration
                 </label>
-                <select 
-                  value={tempAdminDuration}
-                  onChange={(e) => setTempAdminDuration(e.target.value)}
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
+                <select className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                   <option value="1">1 hour</option>
                   <option value="6">6 hours</option>
                   <option value="24">1 day</option>
@@ -283,13 +204,9 @@ const CompactAdminPowers: React.FC<CompactAdminPowersProps> = ({
             {action.id === 'mute_participant' && selectedParticipant && (
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Mute Duration (minutes)
+                  Mute Duration
                 </label>
-                <select 
-                  value={muteDuration}
-                  onChange={(e) => setMuteDuration(e.target.value)}
-                  className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                >
+                <select className="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
                   <option value="15">15 minutes</option>
                   <option value="60">1 hour</option>
                   <option value="480">8 hours</option>
@@ -340,7 +257,7 @@ const CompactAdminPowers: React.FC<CompactAdminPowersProps> = ({
             </p>
           </DialogHeader>
 
-          <ScrollArea className="h-80 mt-4">
+          <ScrollArea className="h-96 mt-4">
             <div className="grid grid-cols-2 gap-2 p-1">
               {availableActions.map((action) => {
                 const IconComponent = action.icon;
@@ -348,14 +265,14 @@ const CompactAdminPowers: React.FC<CompactAdminPowersProps> = ({
                   <button
                     key={action.id}
                     onClick={() => setSelectedAction(action.id)}
-                    className={`flex flex-col items-center space-y-1.5 p-2.5 ${action.bgColor} hover:shadow-sm rounded-lg transition-all duration-200 min-h-[70px] max-w-full`}
+                    className={`flex flex-col items-center space-y-2 p-3 ${action.bgColor} hover:shadow-sm rounded-lg transition-all duration-200`}
                   >
-                    <div className="w-7 h-7 bg-white rounded-full flex items-center justify-center shadow-sm flex-shrink-0">
-                      <IconComponent className={`w-3.5 h-3.5 ${action.color}`} />
+                    <div className="w-8 h-8 bg-white rounded-full flex items-center justify-center shadow-sm">
+                      <IconComponent className={`w-4 h-4 ${action.color}`} />
                     </div>
-                    <div className="text-center min-w-0 w-full">
-                      <h4 className="font-medium text-gray-900 text-xs leading-tight truncate">{action.title}</h4>
-                      <p className="text-xs text-gray-500 mt-0.5 leading-tight line-clamp-2">{action.description}</p>
+                    <div className="text-center">
+                      <h4 className="font-medium text-gray-900 text-xs">{action.title}</h4>
+                      <p className="text-xs text-gray-500 mt-0.5 leading-tight">{action.description}</p>
                     </div>
                   </button>
                 );
@@ -375,20 +292,6 @@ const CompactAdminPowers: React.FC<CompactAdminPowersProps> = ({
       </Dialog>
 
       {renderActionDialog()}
-
-      <CompactGroupEventScheduler
-        isOpen={showEventScheduler}
-        onClose={() => setShowEventScheduler(false)}
-        groupName={groupName}
-        onCreateEvent={handleCreateEvent}
-      />
-
-      <CompactGroupInviteManager
-        isOpen={showInviteManager}
-        onClose={() => setShowInviteManager(false)}
-        groupName={groupName}
-        groupId={groupName.toLowerCase().replace(/\s+/g, '-')}
-      />
     </>
   );
 };
