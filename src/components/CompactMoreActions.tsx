@@ -1,5 +1,6 @@
+
 import React, { useState } from 'react';
-import { Users, Radio, Share, Megaphone, UserPlus, Settings, Archive, Star } from 'lucide-react';
+import { Users, Radio, Share, Megaphone, UserPlus, Settings, Archive, Star, Shield } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
 import CompactBottomSheet from './CompactBottomSheet';
 import CompactCreateGroup from './CompactCreateGroup';
@@ -48,6 +49,14 @@ const CompactMoreActions: React.FC = () => {
       bgColor: 'bg-orange-50'
     },
     {
+      id: 'admin',
+      icon: Shield,
+      title: 'Admin Powers',
+      description: 'Manage groups and users',
+      color: 'text-red-600',
+      bgColor: 'bg-red-50'
+    },
+    {
       id: 'starred',
       icon: Star,
       title: 'Starred Messages',
@@ -88,6 +97,7 @@ const CompactMoreActions: React.FC = () => {
       case 'group':
       case 'broadcast':
       case 'settings':
+      case 'admin':
         return 'xl';
       case 'channel':
       case 'starred':
@@ -121,8 +131,8 @@ const CompactMoreActions: React.FC = () => {
           <CompactAdminPowers
             isOpen={true}
             onClose={() => setActiveSheet(null)}
-            groupName="Current Group"
-            participants={['Alice', 'Bob', 'Carol']}
+            groupName="Demo Group"
+            participants={['Alice Johnson', 'Bob Smith', 'Carol Davis', 'David Wilson']}
             currentUserRole="admin"
           />
         );
@@ -134,22 +144,22 @@ const CompactMoreActions: React.FC = () => {
   return (
     <>
       <ScrollArea className="h-full">
-        <div className="p-4">
-          <div className="grid grid-cols-2 gap-3">
+        <div className="p-3">
+          <div className="grid grid-cols-2 gap-2">
             {actions.map((action) => {
               const IconComponent = action.icon;
               return (
                 <button
                   key={action.id}
                   onClick={() => handleAction(action.id)}
-                  className="flex flex-col items-center space-y-2 p-4 bg-white hover:bg-gray-50 rounded-xl border border-gray-100 transition-all duration-200 hover:shadow-sm"
+                  className="flex flex-col items-center space-y-1.5 p-3 bg-white hover:bg-gray-50 rounded-xl border border-gray-100 transition-all duration-200 hover:shadow-sm min-h-[80px] max-w-full"
                 >
-                  <div className={`w-10 h-10 ${action.bgColor} rounded-full flex items-center justify-center`}>
-                    <IconComponent className={`w-5 h-5 ${action.color}`} />
+                  <div className={`w-8 h-8 ${action.bgColor} rounded-full flex items-center justify-center flex-shrink-0`}>
+                    <IconComponent className={`w-4 h-4 ${action.color}`} />
                   </div>
-                  <div className="text-center">
-                    <h4 className="font-medium text-gray-900 text-xs">{action.title}</h4>
-                    <p className="text-xs text-gray-500 mt-0.5">{action.description}</p>
+                  <div className="text-center min-w-0 w-full">
+                    <h4 className="font-medium text-gray-900 text-xs leading-tight truncate">{action.title}</h4>
+                    <p className="text-xs text-gray-500 mt-0.5 leading-tight line-clamp-2">{action.description}</p>
                   </div>
                 </button>
               );
@@ -160,13 +170,16 @@ const CompactMoreActions: React.FC = () => {
 
       {/* Individual Action Sheets */}
       <CompactBottomSheet
-        isOpen={activeSheet !== null}
+        isOpen={activeSheet !== null && activeSheet !== 'admin'}
         onClose={() => setActiveSheet(null)}
         title={getSheetTitle(activeSheet || '')}
         height={getSheetHeight(activeSheet || '')}
       >
-        {activeSheet && renderSheetContent(activeSheet)}
+        {activeSheet && activeSheet !== 'admin' && renderSheetContent(activeSheet)}
       </CompactBottomSheet>
+
+      {/* Admin Powers uses its own dialog */}
+      {activeSheet === 'admin' && renderSheetContent('admin')}
     </>
   );
 };
