@@ -3,6 +3,9 @@ import { User, Bell, Lock, Image, HardDrive, Users, Heart, Shield, Moon, Volume,
 import ProfilePage from './ProfilePage';
 import PrivacyPage from './PrivacyPage';
 import SecurityPage from './SecurityPage';
+import WallpaperPage from './WallpaperPage';
+import StoragePage from './StoragePage';
+import HelpPage from './HelpPage';
 
 const SettingsPanel = () => {
   const [darkMode, setDarkMode] = useState(false);
@@ -39,7 +42,8 @@ const SettingsPanel = () => {
         {
           icon: Image,
           label: 'Chat Wallpaper',
-          description: 'Customize your chat background'
+          description: 'Customize your chat background',
+          onClick: () => setCurrentView('wallpaper')
         },
         {
           icon: Moon,
@@ -52,7 +56,8 @@ const SettingsPanel = () => {
         {
           icon: HardDrive,
           label: 'Storage',
-          description: 'Manage local storage'
+          description: 'Manage local storage',
+          onClick: () => setCurrentView('storage')
         }
       ]
     },
@@ -70,12 +75,14 @@ const SettingsPanel = () => {
         {
           icon: Volume,
           label: 'Call Notifications',
-          description: 'Ringtone and vibration'
+          description: 'Ringtone and vibration',
+          onClick: () => setCurrentView('call-notifications')
         },
         {
           icon: Users,
           label: 'Group Notifications',
-          description: 'Group message settings'
+          description: 'Group message settings',
+          onClick: () => setCurrentView('group-notifications')
         }
       ]
     },
@@ -103,6 +110,54 @@ const SettingsPanel = () => {
 
   if (currentView === 'security') {
     return <SecurityPage onBack={() => setCurrentView('main')} />;
+  }
+
+  if (currentView === 'wallpaper') {
+    return <WallpaperPage onBack={() => setCurrentView('main')} />;
+  }
+
+  if (currentView === 'storage') {
+    return <StoragePage onBack={() => setCurrentView('main')} />;
+  }
+
+  if (currentView === 'help') {
+    return <HelpPage onBack={() => setCurrentView('main')} />;
+  }
+
+  if (currentView === 'call-notifications') {
+    return (
+      <div className="h-full bg-gradient-to-br from-green-50 via-blue-50 to-indigo-100 overflow-y-auto animate-fade-in p-6">
+        <button 
+          onClick={() => setCurrentView('main')}
+          className="flex items-center text-gray-600 hover:text-gray-800 mb-6 transition-all duration-300 hover:scale-105 group"
+        >
+          <ArrowLeft className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform duration-300" />
+          <span className="font-medium">Back to Settings</span>
+        </button>
+        <h1 className="text-3xl font-bold text-gray-900 mb-6">Call Notifications</h1>
+        <div className="bg-white rounded-2xl p-6 shadow-lg">
+          <p className="text-gray-600">Call notification settings will be implemented here.</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (currentView === 'group-notifications') {
+    return (
+      <div className="h-full bg-gradient-to-br from-yellow-50 via-orange-50 to-red-100 overflow-y-auto animate-fade-in p-6">
+        <button 
+          onClick={() => setCurrentView('main')}
+          className="flex items-center text-gray-600 hover:text-gray-800 mb-6 transition-all duration-300 hover:scale-105 group"
+        >
+          <ArrowLeft className="w-5 h-5 mr-2 group-hover:-translate-x-1 transition-transform duration-300" />
+          <span className="font-medium">Back to Settings</span>
+        </button>
+        <h1 className="text-3xl font-bold text-gray-900 mb-6">Group Notifications</h1>
+        <div className="bg-white rounded-2xl p-6 shadow-lg">
+          <p className="text-gray-600">Group notification settings will be implemented here.</p>
+        </div>
+      </div>
+    );
   }
 
   return (

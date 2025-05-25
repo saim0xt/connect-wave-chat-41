@@ -1,7 +1,8 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { ArrowDown, Phone, Video, Send, Plus, Mic, Heart, ThumbsUp, Laugh, Angry, MoreVertical, Reply, Forward, Star, Edit3, Trash2, Copy, Search, Paperclip, Camera, MapPin, Smile, X, Check, CheckCheck } from 'lucide-react';
 import { Message, MessageReactions, Chat } from '../types/Message';
+import ChatOptionsMenu from './ChatOptionsMenu';
+import CallingInterface from './CallingInterface';
 
 interface ChatWindowProps {
   chat: Chat;
@@ -61,6 +62,10 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
   const [editText, setEditText] = useState('');
   const [replyingTo, setReplyingTo] = useState<Message | null>(null);
   const [showAttachMenu, setShowAttachMenu] = useState(false);
+  const [showOptionsMenu, setShowOptionsMenu] = useState(false);
+  const [showCalling, setShowCalling] = useState(false);
+  const [callingType, setCallingType] = useState<'voice' | 'video'>('voice');
+  const [isIncomingCall, setIsIncomingCall] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -220,6 +225,71 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
     return messages.find(msg => msg.id === replyId);
   };
 
+  const handleVoiceCall = () => {
+    setCallingType('voice');
+    setShowCalling(true);
+    setIsIncomingCall(false);
+  };
+
+  const handleVideoCall = () => {
+    setCallingType('video');
+    setShowCalling(true);
+    setIsIncomingCall(false);
+  };
+
+  const handleEndCall = () => {
+    setShowCalling(false);
+    setIsIncomingCall(false);
+  };
+
+  const handleContactInfo = () => {
+    console.log('Show contact info');
+    setShowOptionsMenu(false);
+  };
+
+  const handleChatSettings = () => {
+    console.log('Show chat settings');
+    setShowOptionsMenu(false);
+  };
+
+  const handleSearchMessages = () => {
+    setShowSearch(true);
+    setShowOptionsMenu(false);
+  };
+
+  const handleMuteChat = () => {
+    console.log('Toggle mute chat');
+    setShowOptionsMenu(false);
+  };
+
+  const handleClearChat = () => {
+    console.log('Clear chat');
+    setShowOptionsMenu(false);
+  };
+
+  const handleReportChat = () => {
+    console.log('Report chat');
+    setShowOptionsMenu(false);
+  };
+
+  const handleBlockContact = () => {
+    console.log('Block contact');
+    setShowOptionsMenu(false);
+  };
+
+  if (showCalling) {
+    return (
+      <CallingInterface
+        contact={{ name: chat.name, avatar: chat.avatar }}
+        isVideo={callingType === 'video'}
+        isIncoming={isIncomingCall}
+        onEndCall={handleEndCall}
+        onAcceptCall={() => setIsIncomingCall(false)}
+        onDeclineCall={handleEndCall}
+      />
+    );
+  }
+
   return (
     <div className="h-full flex flex-col bg-gradient-to-b from-gray-50 to-white">
       {/* Enhanced Header */}
@@ -266,12 +336,28 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
           >
             <Search className="w-5 h-5" />
           </button>
-          <button className="p-3 hover:bg-white/20 rounded-full transition-colors touch-manipulation active:scale-95">
+          <button 
+            onClick={handleVideoCall}
+            className="p-3 hover:bg-white/20 rounded-full transition-colors touch-manipulation active:scale-95"
+          >
             <Video className="w-5 h-5" />
           </button>
-          <button className="p-3 hover:bg-white/20 rounded-full transition-colors touch-manipulation active:scale-95">
+          <button 
+            onClick={handleVoiceCall}
+            className="p-3 hover:bg-white/20 rounded-full transition-colors touch-manipulation active:scale-95"
+          >
             <Phone className="w-5 h-5" />
           </button>
+          <ChatOptionsMenu
+            chat={chat}
+            onContactInfo={handleContactInfo}
+            onChatSettings={handleChatSettings}
+            onSearchMessages={handleSearchMessages}
+            onMuteChat={handleMuteChat}
+            onClearChat={handleClearChat}
+            onReportChat={handleReportChat}
+            onBlockContact={handleBlockContact}
+          />
         </div>
       </div>
 
