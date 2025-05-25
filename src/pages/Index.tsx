@@ -8,7 +8,7 @@ import SettingsPanel from '../components/SettingsPanel';
 import EnhancedStatusPanel from '../components/EnhancedStatusPanel';
 import CallsPanel from '../components/CallsPanel';
 import CallingInterface from '../components/CallingInterface';
-import { MessageSquare, Users, Settings, User, Phone, Camera, Zap } from 'lucide-react';
+import { MessageSquare, Users, Settings, Phone, Camera, Zap } from 'lucide-react';
 import { Chat } from '../types/Message';
 import { useCallContext } from '../App';
 
@@ -37,7 +37,6 @@ const Index = () => {
 
   const handleAcceptCall = () => {
     console.log('Call accepted');
-    // Call is already started, just need to update UI state if needed
   };
 
   const handleDeclineCall = () => {
