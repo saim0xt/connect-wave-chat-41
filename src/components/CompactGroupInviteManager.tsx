@@ -60,7 +60,7 @@ const CompactGroupInviteManager: React.FC<CompactGroupInviteManagerProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md max-h-[80vh]">
+      <DialogContent className="sm:max-w-md max-h-[80vh] mx-4">
         <DialogHeader>
           <DialogTitle className="flex items-center space-x-2">
             <QrCode className="w-5 h-5 text-green-600" />
@@ -69,7 +69,7 @@ const CompactGroupInviteManager: React.FC<CompactGroupInviteManagerProps> = ({
           <p className="text-sm text-gray-500">Share {groupName}</p>
         </DialogHeader>
 
-        <ScrollArea className="h-96 mt-4">
+        <ScrollArea className="h-80 mt-4">
           <div className="space-y-4 p-1">
             {/* Invite Link */}
             <div className="bg-gray-50 rounded-lg p-3 border">
@@ -78,20 +78,22 @@ const CompactGroupInviteManager: React.FC<CompactGroupInviteManagerProps> = ({
                   type="text"
                   value={inviteLink}
                   readOnly
-                  className="flex-1 bg-transparent text-xs text-gray-700 focus:outline-none"
+                  className="flex-1 bg-transparent text-xs text-gray-700 focus:outline-none min-w-0"
                 />
-                <button
-                  onClick={copyInviteLink}
-                  className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
-                >
-                  <Copy className="w-4 h-4" />
-                </button>
-                <button
-                  onClick={shareInviteLink}
-                  className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors"
-                >
-                  <Share className="w-4 h-4" />
-                </button>
+                <div className="flex space-x-1 flex-shrink-0">
+                  <button
+                    onClick={copyInviteLink}
+                    className="p-1.5 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                  >
+                    <Copy className="w-4 h-4" />
+                  </button>
+                  <button
+                    onClick={shareInviteLink}
+                    className="p-1.5 text-green-600 hover:bg-green-50 rounded transition-colors"
+                  >
+                    <Share className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -116,7 +118,7 @@ const CompactGroupInviteManager: React.FC<CompactGroupInviteManagerProps> = ({
                     ))
                   )}
                 </div>
-                <div className="mt-2 flex justify-center space-x-2">
+                <div className="mt-2 flex justify-center">
                   <button
                     onClick={shareInviteLink}
                     className="px-3 py-1.5 bg-green-600 text-white rounded text-sm hover:bg-green-700 transition-colors"
@@ -135,7 +137,7 @@ const CompactGroupInviteManager: React.FC<CompactGroupInviteManagerProps> = ({
               </h4>
               
               <div className="flex items-center justify-between">
-                <div>
+                <div className="flex-1 min-w-0 pr-3">
                   <p className="text-sm font-medium text-gray-900">Require approval</p>
                   <p className="text-xs text-gray-500">Admin approval needed</p>
                 </div>
@@ -144,7 +146,7 @@ const CompactGroupInviteManager: React.FC<CompactGroupInviteManagerProps> = ({
                     ...prev, 
                     requireApproval: !prev.requireApproval 
                   }))}
-                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors ${
+                  className={`relative inline-flex h-5 w-9 items-center rounded-full transition-colors flex-shrink-0 ${
                     inviteSettings.requireApproval ? 'bg-blue-500' : 'bg-gray-300'
                   }`}
                 >
@@ -198,10 +200,10 @@ const CompactGroupInviteManager: React.FC<CompactGroupInviteManagerProps> = ({
           </div>
         </ScrollArea>
 
-        <div className="flex justify-end space-x-3 mt-4">
+        <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 mt-4">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors text-sm"
+            className="w-full sm:w-auto px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors text-sm"
           >
             Close
           </button>
@@ -210,7 +212,7 @@ const CompactGroupInviteManager: React.FC<CompactGroupInviteManagerProps> = ({
               console.log('Invite settings updated:', inviteSettings);
               onClose();
             }}
-            className="px-4 py-2 bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-lg hover:shadow-lg transition-all text-sm"
+            className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-lg hover:shadow-lg transition-all text-sm"
           >
             Save
           </button>

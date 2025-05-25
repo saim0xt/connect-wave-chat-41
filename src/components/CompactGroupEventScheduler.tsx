@@ -56,7 +56,7 @@ const CompactGroupEventScheduler: React.FC<CompactGroupEventSchedulerProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md max-h-[80vh]">
+      <DialogContent className="sm:max-w-md max-h-[80vh] mx-4">
         <DialogHeader>
           <DialogTitle className="flex items-center space-x-2">
             <Calendar className="w-5 h-5 text-blue-600" />
@@ -65,7 +65,7 @@ const CompactGroupEventScheduler: React.FC<CompactGroupEventSchedulerProps> = ({
           <p className="text-sm text-gray-500">Schedule for {groupName}</p>
         </DialogHeader>
 
-        <ScrollArea className="h-96 mt-4">
+        <ScrollArea className="h-80 mt-4">
           <div className="space-y-3 p-1">
             <div>
               <input
@@ -134,17 +134,17 @@ const CompactGroupEventScheduler: React.FC<CompactGroupEventSchedulerProps> = ({
           </div>
         </ScrollArea>
 
-        <div className="flex justify-end space-x-3 mt-4">
+        <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 mt-4">
           <button
             onClick={onClose}
-            className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors text-sm"
+            className="w-full sm:w-auto px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors text-sm"
           >
             Cancel
           </button>
           <button
             onClick={handleCreateEvent}
             disabled={!eventData.title || !eventData.date || !eventData.time}
-            className="px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-lg hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm"
+            className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-lg hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed transition-all text-sm"
           >
             Create Event
           </button>
