@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Search, Plus, Users, Phone, MessageSquare, Video } from 'lucide-react';
 import { Chat } from '../types/Message';
@@ -101,15 +102,31 @@ const ContactList: React.FC<ContactListProps> = ({ onSelectChat }) => {
   const handleCall = (contact: Chat, e: React.MouseEvent) => {
     e.stopPropagation();
     console.log('Starting voice call with:', contact.name);
+    // Create a fake current call state to trigger the calling interface
+    const event = new CustomEvent('startCall', {
+      detail: {
+        contact: { name: contact.name, avatar: contact.avatar },
+        isVideo: false,
+        isIncoming: false
+      }
+    });
+    window.dispatchEvent(event);
     setIsInCall(true);
-    // TODO: Implement call functionality
   };
 
   const handleVideoCall = (contact: Chat, e: React.MouseEvent) => {
     e.stopPropagation();
     console.log('Starting video call with:', contact.name);
+    // Create a fake current call state to trigger the calling interface
+    const event = new CustomEvent('startCall', {
+      detail: {
+        contact: { name: contact.name, avatar: contact.avatar },
+        isVideo: true,
+        isIncoming: false
+      }
+    });
+    window.dispatchEvent(event);
     setIsInCall(true);
-    // TODO: Implement video call functionality
   };
 
   const handleMessage = (contact: Chat, e: React.MouseEvent) => {
@@ -258,7 +275,7 @@ const ContactList: React.FC<ContactListProps> = ({ onSelectChat }) => {
         height="lg"
       >
         <CompactCreateGroup />
-      </CompactBottomSheet>
+      </CompactGroup>
     </>
   );
 };

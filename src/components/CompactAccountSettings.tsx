@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { Settings, Shield, Trash2, Download, AlertTriangle } from 'lucide-react';
+import { ScrollArea } from './ui/scroll-area';
 
 const CompactAccountSettings: React.FC = () => {
   const handleAction = (action: string) => {
@@ -52,38 +53,40 @@ const CompactAccountSettings: React.FC = () => {
   ];
 
   return (
-    <div className="p-4 space-y-4">
-      <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
-        <div className="flex items-center space-x-2">
-          <Settings className="w-4 h-4 text-gray-600" />
-          <p className="text-sm text-gray-700">
-            Manage your account settings and preferences.
-          </p>
+    <ScrollArea className="h-full">
+      <div className="p-4 space-y-4">
+        <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
+          <div className="flex items-center space-x-2">
+            <Settings className="w-4 h-4 text-gray-600" />
+            <p className="text-sm text-gray-700">
+              Manage your account settings and preferences.
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          {accountActions.map((action) => {
+            const IconComponent = action.icon;
+            
+            return (
+              <button
+                key={action.id}
+                onClick={() => handleAction(action.id)}
+                className="w-full flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors text-left"
+              >
+                <div className={`w-8 h-8 ${action.bgColor} rounded-full flex items-center justify-center`}>
+                  <IconComponent className={`w-4 h-4 ${action.color}`} />
+                </div>
+                <div className="flex-1">
+                  <h4 className="font-medium text-gray-900 text-sm">{action.title}</h4>
+                  <p className="text-xs text-gray-600">{action.description}</p>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
-
-      <div className="space-y-2">
-        {accountActions.map((action) => {
-          const IconComponent = action.icon;
-          
-          return (
-            <button
-              key={action.id}
-              onClick={() => handleAction(action.id)}
-              className="w-full flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors text-left"
-            >
-              <div className={`w-8 h-8 ${action.bgColor} rounded-full flex items-center justify-center`}>
-                <IconComponent className={`w-4 h-4 ${action.color}`} />
-              </div>
-              <div className="flex-1">
-                <h4 className="font-medium text-gray-900 text-sm">{action.title}</h4>
-                <p className="text-xs text-gray-600">{action.description}</p>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-    </div>
+    </ScrollArea>
   );
 };
 

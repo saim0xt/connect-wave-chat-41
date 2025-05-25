@@ -1,6 +1,7 @@
 
 import React from 'react';
 import { X } from 'lucide-react';
+import { ScrollArea } from './ui/scroll-area';
 
 interface CompactBottomSheetProps {
   isOpen: boolean;
@@ -28,11 +29,11 @@ const CompactBottomSheet: React.FC<CompactBottomSheetProps> = ({
   return (
     <div className="fixed inset-0 bg-black/30 flex items-end justify-center z-50">
       <div 
-        className={`bg-white rounded-t-2xl w-full max-w-md ${heightClasses[height]} animate-slide-in-bottom shadow-2xl`}
+        className={`bg-white rounded-t-2xl w-full max-w-md ${heightClasses[height]} animate-slide-in-bottom shadow-2xl flex flex-col`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-gray-50 rounded-t-2xl">
+        <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-gray-50 rounded-t-2xl flex-shrink-0">
           <h3 className="text-lg font-semibold text-gray-900">{title}</h3>
           <button 
             onClick={onClose}
@@ -42,10 +43,10 @@ const CompactBottomSheet: React.FC<CompactBottomSheetProps> = ({
           </button>
         </div>
         
-        {/* Content */}
-        <div className="overflow-y-auto flex-1">
+        {/* Content with ScrollArea */}
+        <ScrollArea className="flex-1">
           {children}
-        </div>
+        </ScrollArea>
       </div>
     </div>
   );

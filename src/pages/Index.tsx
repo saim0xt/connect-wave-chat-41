@@ -1,5 +1,4 @@
-
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import ChatList from '../components/ChatList';
 import EnhancedChatWindow from '../components/EnhancedChatWindow';
 import ContactList from '../components/ContactList';
@@ -22,6 +21,21 @@ const Index = () => {
   } | null>(null);
   
   const { isInCall, setIsInCall } = useCallContext();
+
+  // Listen for call events from contacts
+  useEffect(() => {
+    const handleStartCall = (event: CustomEvent) => {
+      const { contact, isVideo, isIncoming } = event.detail;
+      setCurrentCall({ contact, isVideo, isIncoming });
+      setIsInCall(true);
+    };
+
+    window.addEventListener('startCall', handleStartCall as EventListener);
+    
+    return () => {
+      window.removeEventListener('startCall', handleStartCall as EventListener);
+    };
+  }, [setIsInCall]);
 
   const handleStartCall = (contact: { name: string; avatar?: string }, isVideo: boolean, isIncoming: boolean = false) => {
     console.log('Starting call with:', contact.name, 'Video:', isVideo, 'Incoming:', isIncoming);
