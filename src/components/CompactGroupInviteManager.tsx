@@ -60,17 +60,17 @@ const CompactGroupInviteManager: React.FC<CompactGroupInviteManagerProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md max-h-[80vh] mx-4">
+      <DialogContent className="w-[95vw] max-w-md max-h-[90vh] mx-auto my-auto overflow-hidden">
         <DialogHeader>
-          <DialogTitle className="flex items-center space-x-2">
-            <QrCode className="w-5 h-5 text-green-600" />
+          <DialogTitle className="flex items-center space-x-2 text-base">
+            <QrCode className="w-4 h-4 text-green-600" />
             <span>Invite to Group</span>
           </DialogTitle>
-          <p className="text-sm text-gray-500">Share {groupName}</p>
+          <p className="text-xs text-gray-500">Share {groupName}</p>
         </DialogHeader>
 
-        <ScrollArea className="h-80 mt-4">
-          <div className="space-y-4 p-1">
+        <ScrollArea className="max-h-[60vh] mt-2">
+          <div className="space-y-4 pr-2">
             {/* Invite Link */}
             <div className="bg-gray-50 rounded-lg p-3 border">
               <div className="flex items-center space-x-2">
@@ -108,7 +108,7 @@ const CompactGroupInviteManager: React.FC<CompactGroupInviteManagerProps> = ({
               </button>
             ) : (
               <div className="text-center bg-white border rounded-lg p-3">
-                <div className="w-32 h-32 mx-auto bg-white border grid grid-cols-17 gap-0">
+                <div className="w-28 h-28 mx-auto bg-white border grid grid-cols-17 gap-0">
                   {generateQRCode().map((row, i) => 
                     row.map((cell, j) => (
                       <div 
@@ -200,10 +200,10 @@ const CompactGroupInviteManager: React.FC<CompactGroupInviteManagerProps> = ({
           </div>
         </ScrollArea>
 
-        <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 mt-4">
+        <div className="flex flex-col sm:flex-row justify-end gap-2 mt-3 pt-3 border-t">
           <button
             onClick={onClose}
-            className="w-full sm:w-auto px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors text-sm"
+            className="w-full sm:w-auto px-3 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors text-sm"
           >
             Close
           </button>
@@ -212,7 +212,7 @@ const CompactGroupInviteManager: React.FC<CompactGroupInviteManagerProps> = ({
               console.log('Invite settings updated:', inviteSettings);
               onClose();
             }}
-            className="w-full sm:w-auto px-4 py-2 bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-lg hover:shadow-lg transition-all text-sm"
+            className="w-full sm:w-auto px-3 py-2 bg-gradient-to-r from-green-500 to-blue-500 text-white rounded-lg hover:shadow-lg transition-all text-sm"
           >
             Save
           </button>
