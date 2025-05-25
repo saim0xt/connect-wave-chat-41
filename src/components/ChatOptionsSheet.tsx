@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { X, Pin, Archive, Trash2, Ban, Flag, VolumeX, MarkAsUnread, Star } from 'lucide-react';
+import { X, Pin, Archive, Trash2, Ban, Flag, VolumeX, Mail, Star } from 'lucide-react';
 import { Chat } from '../types/Message';
 
 interface ChatOptionsSheetProps {
@@ -38,7 +38,7 @@ const ChatOptionsSheet: React.FC<ChatOptionsSheetProps> = ({ isOpen, onClose, ch
     },
     {
       id: 'unread',
-      icon: MarkAsUnread,
+      icon: Mail,
       title: 'Mark as Unread',
       description: 'Mark this conversation as unread',
       color: 'text-purple-600',
