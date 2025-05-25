@@ -104,9 +104,9 @@ function App() {
 
     switch (activeTab) {
       case 'chats':
-        return <ChatList onChatSelect={handleChatSelect} />;
+        return <ChatList onSelectChat={handleChatSelect} />;
       case 'contacts':
-        return <ContactList onContactSelect={handleChatSelect} />;
+        return <ContactList />;
       case 'calls':
         return (
           <CallsPanel
@@ -117,7 +117,7 @@ function App() {
       case 'settings':
         return <SettingsPanel />;
       default:
-        return <ChatList onChatSelect={handleChatSelect} />;
+        return <ChatList onSelectChat={handleChatSelect} />;
     }
   };
 
