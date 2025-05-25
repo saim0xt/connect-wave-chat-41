@@ -9,19 +9,20 @@ export interface MessageReactions {
 }
 
 export interface Message {
-  id: number;
+  id: string;
   text: string;
-  sender: 'me' | 'other';
+  senderId: string;
   senderName?: string;
-  time: string;
-  status: 'sent' | 'delivered' | 'read';
+  timestamp: Date;
+  delivered: boolean;
+  read: boolean;
   reactions?: MessageReactions;
   starred?: boolean;
   edited?: boolean;
   editedAt?: string;
   deleted?: boolean;
   deletedAt?: string;
-  replyTo?: number;
+  replyTo?: string;
   forwarded?: boolean;
   forwardedFrom?: string;
   messageType?: 'text' | 'image' | 'video' | 'audio' | 'document' | 'location' | 'contact' | 'voice' | 'gif' | 'sticker';
@@ -40,7 +41,7 @@ export interface Message {
     phone: string;
     avatar?: string;
   };
-  disappearAfter?: number; // minutes
+  disappearAfter?: number;
   mentions?: string[];
   poll?: {
     question: string;
@@ -56,7 +57,7 @@ export interface Message {
 }
 
 export interface Chat {
-  id: number;
+  id: string;
   name: string;
   lastMessage: string;
   time: string;
@@ -76,10 +77,10 @@ export interface Chat {
   lastSeen?: string;
   inviteLink?: string;
   isEphemeral?: boolean;
-  ephemeralDuration?: number; // hours
+  ephemeralDuration?: number;
   wallpaper?: string;
   encryptionKey?: string;
-  disappearingMessagesTimer?: number; // minutes
+  disappearingMessagesTimer?: number;
 }
 
 export interface User {
@@ -118,4 +119,19 @@ export interface StatusUpdate {
   reactions: MessageReactions;
   privacy: 'everyone' | 'contacts' | 'close-friends' | 'custom';
   allowedViewers?: string[];
+}
+
+export interface MediaItem {
+  id: string;
+  type: 'image' | 'video' | 'audio' | 'document' | 'link';
+  url: string;
+  fileName?: string;
+  fileSize?: string;
+  thumbnail?: string;
+  title?: string;
+  description?: string;
+  favicon?: string;
+  duration?: string;
+  timestamp: Date;
+  messageId?: string;
 }

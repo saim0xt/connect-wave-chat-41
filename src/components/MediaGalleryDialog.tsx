@@ -1,7 +1,9 @@
 
 import React, { useState } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Image, File, Download, Share, Trash2, Eye } from 'lucide-react';
+import { Image, File, Link } from 'lucide-react';
+import { MediaItem } from '../types/Message';
+import MediaPreview from './MediaPreview';
 
 interface MediaGalleryDialogProps {
   isOpen: boolean;
@@ -14,41 +16,98 @@ const MediaGalleryDialog: React.FC<MediaGalleryDialogProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<'media' | 'files' | 'links'>('media');
 
-  const mediaItems = [
-    { id: 1, type: 'image', url: '/placeholder.svg', name: 'IMG_001.jpg', size: '2.4 MB', date: '2024-01-15' },
-    { id: 2, type: 'image', url: '/placeholder.svg', name: 'IMG_002.jpg', size: '1.8 MB', date: '2024-01-14' },
-    { id: 3, type: 'video', url: '/placeholder.svg', name: 'VID_001.mp4', size: '15.2 MB', date: '2024-01-13' },
-    { id: 4, type: 'image', url: '/placeholder.svg', name: 'IMG_003.jpg', size: '3.1 MB', date: '2024-01-12' },
-    { id: 5, type: 'image', url: '/placeholder.svg', name: 'IMG_004.jpg', size: '2.7 MB', date: '2024-01-11' },
-    { id: 6, type: 'video', url: '/placeholder.svg', name: 'VID_002.mp4', size: '22.5 MB', date: '2024-01-10' },
+  // Sample data with proper MediaItem structure
+  const mediaItems: MediaItem[] = [
+    { 
+      id: '1', 
+      type: 'image', 
+      url: '/placeholder.svg', 
+      fileName: 'IMG_001.jpg', 
+      fileSize: '2400000',
+      timestamp: new Date('2024-01-15'),
+      thumbnail: '/placeholder.svg'
+    },
+    { 
+      id: '2', 
+      type: 'image', 
+      url: '/placeholder.svg', 
+      fileName: 'IMG_002.jpg', 
+      fileSize: '1800000',
+      timestamp: new Date('2024-01-14'),
+      thumbnail: '/placeholder.svg'
+    },
+    { 
+      id: '3', 
+      type: 'video', 
+      url: '/placeholder.mp4', 
+      fileName: 'VID_001.mp4', 
+      fileSize: '15200000',
+      duration: '2:34',
+      timestamp: new Date('2024-01-13'),
+      thumbnail: '/placeholder.svg'
+    },
+    { 
+      id: '4', 
+      type: 'image', 
+      url: '/placeholder.svg', 
+      fileName: 'IMG_003.jpg', 
+      fileSize: '3100000',
+      timestamp: new Date('2024-01-12'),
+      thumbnail: '/placeholder.svg'
+    },
   ];
 
-  const fileItems = [
-    { id: 1, name: 'Document.pdf', size: '1.2 MB', date: '2024-01-15', type: 'pdf' },
-    { id: 2, name: 'Presentation.pptx', size: '4.5 MB', date: '2024-01-14', type: 'presentation' },
-    { id: 3, name: 'Spreadsheet.xlsx', size: '890 KB', date: '2024-01-13', type: 'spreadsheet' },
-    { id: 4, name: 'Report.docx', size: '2.1 MB', date: '2024-01-12', type: 'document' },
+  const fileItems: MediaItem[] = [
+    { 
+      id: '5', 
+      type: 'document', 
+      url: '/document.pdf', 
+      fileName: 'Document.pdf', 
+      fileSize: '1200000',
+      timestamp: new Date('2024-01-15')
+    },
+    { 
+      id: '6', 
+      type: 'document', 
+      url: '/presentation.pptx', 
+      fileName: 'Presentation.pptx', 
+      fileSize: '4500000',
+      timestamp: new Date('2024-01-14')
+    },
+    { 
+      id: '7', 
+      type: 'document', 
+      url: '/spreadsheet.xlsx', 
+      fileName: 'Spreadsheet.xlsx', 
+      fileSize: '890000',
+      timestamp: new Date('2024-01-13')
+    },
   ];
 
-  const linkItems = [
-    { id: 1, title: 'YouTube Video', url: 'https://youtube.com/watch?v=...', date: '2024-01-15' },
-    { id: 2, title: 'GitHub Repository', url: 'https://github.com/user/repo', date: '2024-01-14' },
-    { id: 3, title: 'Article Link', url: 'https://example.com/article', date: '2024-01-13' },
+  const linkItems: MediaItem[] = [
+    { 
+      id: '8', 
+      type: 'link', 
+      url: 'https://youtube.com/watch?v=example', 
+      title: 'Amazing YouTube Video',
+      description: 'Check out this amazing content that was shared in our chat',
+      favicon: '🎥',
+      timestamp: new Date('2024-01-15')
+    },
+    { 
+      id: '9', 
+      type: 'link', 
+      url: 'https://github.com/user/repo', 
+      title: 'Cool GitHub Repository',
+      description: 'An interesting project repository',
+      favicon: '⚡',
+      timestamp: new Date('2024-01-14')
+    },
   ];
 
-  const getFileIcon = (type: string) => {
-    switch (type) {
-      case 'pdf':
-        return '📄';
-      case 'presentation':
-        return '📊';
-      case 'spreadsheet':
-        return '📈';
-      case 'document':
-        return '📝';
-      default:
-        return '📁';
-    }
+  const handleItemClick = (item: MediaItem) => {
+    console.log('Opening item:', item);
+    // Implement full-screen preview or navigation
   };
 
   const renderContent = () => {
@@ -57,33 +116,12 @@ const MediaGalleryDialog: React.FC<MediaGalleryDialogProps> = ({
         return (
           <div className="grid grid-cols-3 gap-2 p-4">
             {mediaItems.map((item) => (
-              <div key={item.id} className="relative group aspect-square bg-gray-100 rounded-lg overflow-hidden">
-                <img 
-                  src={item.url} 
-                  alt={item.name}
-                  className="w-full h-full object-cover"
-                />
-                {item.type === 'video' && (
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/20">
-                    <div className="w-8 h-8 bg-white/90 rounded-full flex items-center justify-center">
-                      <div className="w-0 h-0 border-l-4 border-l-gray-800 border-y-2 border-y-transparent ml-1"></div>
-                    </div>
-                  </div>
-                )}
-                <div className="absolute inset-0 bg-black/0 group-hover:bg-black/50 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
-                  <div className="flex space-x-2">
-                    <button className="p-1 bg-white rounded-full hover:bg-gray-100 transition-colors">
-                      <Eye className="w-4 h-4" />
-                    </button>
-                    <button className="p-1 bg-white rounded-full hover:bg-gray-100 transition-colors">
-                      <Download className="w-4 h-4" />
-                    </button>
-                    <button className="p-1 bg-white rounded-full hover:bg-gray-100 transition-colors">
-                      <Share className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-              </div>
+              <MediaPreview 
+                key={item.id} 
+                item={item} 
+                size="medium"
+                onClick={() => handleItemClick(item)}
+              />
             ))}
           </div>
         );
@@ -92,23 +130,11 @@ const MediaGalleryDialog: React.FC<MediaGalleryDialogProps> = ({
         return (
           <div className="p-4 space-y-2">
             {fileItems.map((item) => (
-              <div key={item.id} className="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors">
-                <div className="text-2xl flex-shrink-0">
-                  {getFileIcon(item.type)}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm truncate">{item.name}</p>
-                  <p className="text-xs text-gray-500">{item.size} • {item.date}</p>
-                </div>
-                <div className="flex space-x-1">
-                  <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-                    <Download className="w-4 h-4 text-gray-600" />
-                  </button>
-                  <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-                    <Share className="w-4 h-4 text-gray-600" />
-                  </button>
-                </div>
-              </div>
+              <MediaPreview 
+                key={item.id} 
+                item={item} 
+                onClick={() => handleItemClick(item)}
+              />
             ))}
           </div>
         );
@@ -117,21 +143,11 @@ const MediaGalleryDialog: React.FC<MediaGalleryDialogProps> = ({
         return (
           <div className="p-4 space-y-2">
             {linkItems.map((item) => (
-              <div key={item.id} className="flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors">
-                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                  🔗
-                </div>
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-sm truncate">{item.title}</p>
-                  <p className="text-xs text-gray-500 truncate">{item.url}</p>
-                  <p className="text-xs text-gray-400">{item.date}</p>
-                </div>
-                <div className="flex space-x-1">
-                  <button className="p-2 hover:bg-gray-100 rounded-full transition-colors">
-                    <Share className="w-4 h-4 text-gray-600" />
-                  </button>
-                </div>
-              </div>
+              <MediaPreview 
+                key={item.id} 
+                item={item} 
+                onClick={() => handleItemClick(item)}
+              />
             ))}
           </div>
         );
@@ -153,7 +169,7 @@ const MediaGalleryDialog: React.FC<MediaGalleryDialogProps> = ({
           {[
             { id: 'media', label: 'Media', icon: Image },
             { id: 'files', label: 'Files', icon: File },
-            { id: 'links', label: 'Links', icon: Share }
+            { id: 'links', label: 'Links', icon: Link }
           ].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
