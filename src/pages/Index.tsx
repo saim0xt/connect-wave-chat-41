@@ -48,32 +48,32 @@ const Index = () => {
 
   const handleViewChange = (viewId: string) => {
     setActiveView(viewId);
-    setSelectedChat(null); // Clear selected chat when switching views
+    setSelectedChat(null);
   };
 
   return (
-    <div className="h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 flex flex-col">
-      {/* Enhanced Header with v4.0 branding */}
-      <div className="bg-white shadow-xl border-b px-4 py-3 flex items-center justify-between">
-        <div className="flex items-center space-x-3">
-          <div className="w-12 h-12 bg-gradient-to-r from-purple-500 via-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg transform hover:scale-105 transition-transform">
-            <Zap className="w-7 h-7 text-white" />
+    <div className="h-screen bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-100 flex flex-col overflow-hidden">
+      {/* Header */}
+      <div className="bg-white shadow-xl border-b px-4 py-3 flex items-center justify-between flex-shrink-0">
+        <div className="flex items-center space-x-3 min-w-0">
+          <div className="w-10 h-10 bg-gradient-to-r from-purple-500 via-blue-500 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0">
+            <Zap className="w-5 h-5 text-white" />
           </div>
-          <div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+          <div className="min-w-0">
+            <h1 className="text-xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
               ConnectWave
             </h1>
             <p className="text-xs text-gray-500 font-medium">v4.0 • Ultra Edition</p>
           </div>
         </div>
-        <div className="flex items-center space-x-6">
-          <div className="flex items-center space-x-3">
-            <div className="w-4 h-4 bg-green-500 rounded-full animate-pulse shadow-lg"></div>
-            <span className="text-sm font-medium text-gray-700">Online</span>
+        <div className="flex items-center space-x-3 flex-shrink-0">
+          <div className="flex items-center space-x-2">
+            <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+            <span className="text-sm font-medium text-gray-700 hidden sm:inline">Online</span>
           </div>
-          <div className="text-right bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl px-4 py-2">
-            <p className="text-xs text-gray-500 font-medium">Total Unread</p>
-            <p className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+          <div className="text-center bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl px-3 py-2">
+            <p className="text-xs text-gray-500 font-medium">Unread</p>
+            <p className="text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
               {getUnreadCount('chats')}
             </p>
           </div>
@@ -85,9 +85,9 @@ const Index = () => {
         {renderMainContent()}
       </div>
 
-      {/* Enhanced Bottom Navigation with better touch targets */}
-      <div className="bg-white border-t shadow-2xl px-2 py-2">
-        <div className="flex justify-around items-center">
+      {/* Bottom Navigation */}
+      <div className="bg-white border-t shadow-2xl px-2 py-2 flex-shrink-0">
+        <div className="flex justify-around items-center max-w-md mx-auto">
           {[
             { id: 'chats', icon: MessageSquare, label: 'Chats', badge: getUnreadCount('chats') },
             { id: 'status', icon: Camera, label: 'Status', badge: getUnreadCount('status') },
@@ -98,16 +98,16 @@ const Index = () => {
             <button
               key={id}
               onClick={() => handleViewChange(id)}
-              className={`relative flex flex-col items-center space-y-1 p-4 rounded-2xl transition-all duration-300 touch-manipulation ${
+              className={`relative flex flex-col items-center space-y-1 p-3 rounded-2xl transition-all duration-300 min-w-0 ${
                 activeView === id
-                  ? 'text-white bg-gradient-to-t from-purple-500 to-blue-500 shadow-lg transform scale-110'
-                  : 'text-gray-500 hover:text-gray-700 hover:bg-gradient-to-t hover:from-gray-50 hover:to-purple-50 active:scale-95'
+                  ? 'text-white bg-gradient-to-t from-purple-500 to-blue-500 shadow-lg scale-105'
+                  : 'text-gray-500 hover:text-gray-700 hover:bg-gradient-to-t hover:from-gray-50 hover:to-purple-50'
               }`}
             >
-              <Icon className="w-6 h-6" />
-              <span className="text-xs font-semibold">{label}</span>
+              <Icon className="w-5 h-5 flex-shrink-0" />
+              <span className="text-xs font-semibold truncate">{label}</span>
               {badge && badge > 0 && (
-                <div className="absolute -top-1 -right-1 min-w-6 h-6 bg-gradient-to-r from-red-500 to-pink-500 rounded-full flex items-center justify-center px-1 shadow-lg">
+                <div className="absolute -top-1 -right-1 min-w-5 h-5 bg-gradient-to-r from-red-500 to-pink-500 rounded-full flex items-center justify-center px-1 shadow-lg">
                   <span className="text-xs text-white font-bold">
                     {badge > 99 ? '99+' : badge}
                   </span>
