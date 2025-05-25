@@ -1,6 +1,5 @@
-
 import React, { useState, useEffect } from 'react';
-import { Phone, PhoneOff, Mic, MicOff, Video, VideoOff, Volume2, VolumeX, RotateCcw, MessageSquare, UserPlus, Pause, Play, Speaker, SpeakerX, Camera, CameraOff, Settings } from 'lucide-react';
+import { Phone, PhoneOff, Mic, MicOff, Video, VideoOff, Volume2, VolumeX, RotateCcw, MessageSquare, UserPlus, Pause, Play, Speaker, Camera, CameraOff, Settings } from 'lucide-react';
 
 interface Contact {
   name: string;
