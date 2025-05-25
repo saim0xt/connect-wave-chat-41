@@ -1,6 +1,6 @@
 
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowDown, Phone, Video, Send, Plus, Mic, Heart, ThumbsUp, Laugh, Angry, MoreVertical, Reply, Forward, Star, Edit3, Trash2, Copy, Search, Paperclip, Camera, MapPin, Smile, X } from 'lucide-react';
+import { ArrowDown, Phone, Video, Send, Plus, Mic, Heart, ThumbsUp, Laugh, Angry, MoreVertical, Reply, Forward, Star, Edit3, Trash2, Copy, Search, Paperclip, Camera, MapPin, Smile, X, Check, CheckCheck } from 'lucide-react';
 import { Message, MessageReactions, Chat } from '../types/Message';
 
 interface ChatWindowProps {
@@ -57,7 +57,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
   ]);
   const [isTyping, setIsTyping] = useState(false);
   const [selectedMessage, setSelectedMessage] = useState<number | null>(null);
-  const [showReactions, setShowReactions] = useState<number | null>(null);
   const [editingMessage, setEditingMessage] = useState<number | null>(null);
   const [editText, setEditText] = useState('');
   const [replyingTo, setReplyingTo] = useState<Message | null>(null);
@@ -85,6 +84,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
       setMessages([...messages, newMessage]);
       setMessage('');
       setReplyingTo(null);
+      setShowAttachMenu(false);
       
       // Simulate delivery and read status
       setTimeout(() => {
@@ -125,13 +125,14 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
       }
       return msg;
     }));
-    setShowReactions(null);
+    setSelectedMessage(null);
   };
 
   const toggleStar = (messageId: number) => {
     setMessages(prev => prev.map(msg => 
       msg.id === messageId ? { ...msg, starred: !msg.starred } : msg
     ));
+    setSelectedMessage(null);
   };
 
   const startEdit = (messageId: number, currentText: string) => {
@@ -177,7 +178,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
   };
 
   const forwardMessage = (messageId: number) => {
-    // Implementation for forwarding would go here
     console.log('Forward message:', messageId);
     setSelectedMessage(null);
   };
@@ -206,13 +206,13 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'sent':
-        return '✓';
+        return <Check className="w-3 h-3" />;
       case 'delivered':
-        return '✓✓';
+        return <CheckCheck className="w-3 h-3" />;
       case 'read':
-        return '✓✓';
+        return <CheckCheck className="w-3 h-3 text-blue-400" />;
       default:
-        return '';
+        return null;
     }
   };
 
@@ -221,63 +221,63 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
   };
 
   return (
-    <div className="h-full flex flex-col bg-white">
+    <div className="h-full flex flex-col bg-gradient-to-b from-gray-50 to-white">
       {/* Enhanced Header */}
-      <div className="bg-gradient-to-r from-blue-500 to-indigo-600 text-white p-4 flex items-center space-x-3 shadow-lg">
-        <button onClick={onBack} className="p-1 hover:bg-white/10 rounded">
+      <div className="bg-gradient-to-r from-purple-500 via-blue-500 to-indigo-600 text-white p-4 flex items-center space-x-3 shadow-xl">
+        <button 
+          onClick={onBack} 
+          className="p-2 hover:bg-white/20 rounded-full transition-colors touch-manipulation active:scale-95"
+        >
           <ArrowDown className="w-6 h-6 rotate-90" />
         </button>
         
         <div className="relative">
-          <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
-            <span className="font-medium">
+          <div className="w-12 h-12 bg-white/30 rounded-full flex items-center justify-center backdrop-blur-sm">
+            <span className="font-bold text-lg">
               {chat.name.split(' ').map(n => n[0]).join('').substring(0, 2)}
             </span>
           </div>
           {chat.online && !chat.isGroup && (
-            <div className="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-400 border-2 border-white rounded-full"></div>
+            <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-400 border-2 border-white rounded-full"></div>
           )}
           {chat.isGroup && (
-            <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-blue-400 rounded-full flex items-center justify-center border-2 border-white">
-              <span className="text-white text-xs">G</span>
+            <div className="absolute -bottom-1 -right-1 w-5 h-5 bg-yellow-400 rounded-full flex items-center justify-center border-2 border-white">
+              <span className="text-white text-xs font-bold">G</span>
             </div>
           )}
         </div>
         
         <div className="flex-1">
-          <h2 className="font-medium">{chat.name}</h2>
-          <p className="text-sm text-white/80">
+          <h2 className="font-bold text-lg">{chat.name}</h2>
+          <p className="text-sm text-white/90">
             {chat.isGroup 
               ? `${chat.participants?.length || 0} participants`
               : chat.online 
-                ? 'Online' 
+                ? 'Online now' 
                 : 'Last seen 2 hours ago'
             }
           </p>
         </div>
         
-        <div className="flex space-x-2">
+        <div className="flex space-x-1">
           <button 
             onClick={() => setShowSearch(!showSearch)}
-            className="p-2 hover:bg-white/10 rounded-full"
+            className="p-3 hover:bg-white/20 rounded-full transition-colors touch-manipulation active:scale-95"
           >
-            <Search className="w-6 h-6" />
+            <Search className="w-5 h-5" />
           </button>
-          <button className="p-2 hover:bg-white/10 rounded-full">
-            <Video className="w-6 h-6" />
+          <button className="p-3 hover:bg-white/20 rounded-full transition-colors touch-manipulation active:scale-95">
+            <Video className="w-5 h-5" />
           </button>
-          <button className="p-2 hover:bg-white/10 rounded-full">
-            <Phone className="w-6 h-6" />
-          </button>
-          <button className="p-2 hover:bg-white/10 rounded-full">
-            <MoreVertical className="w-6 h-6" />
+          <button className="p-3 hover:bg-white/20 rounded-full transition-colors touch-manipulation active:scale-95">
+            <Phone className="w-5 h-5" />
           </button>
         </div>
       </div>
 
       {/* Search Bar */}
       {showSearch && (
-        <div className="p-3 bg-gray-50 border-b">
+        <div className="p-4 bg-purple-50 border-b">
           <div className="relative">
             <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
             <input
@@ -285,11 +285,11 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search messages..."
-              className="w-full pl-10 pr-4 py-2 bg-white rounded-lg border focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-10 pr-10 py-3 bg-white rounded-xl border focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all"
             />
             <button 
               onClick={() => {setShowSearch(false); setSearchQuery('');}}
-              className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
+              className="absolute right-3 top-3 text-gray-400 hover:text-gray-600 touch-manipulation"
             >
               <X className="w-4 h-4" />
             </button>
@@ -299,7 +299,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
 
       {/* Reply Banner */}
       {replyingTo && (
-        <div className="p-3 bg-blue-50 border-b border-blue-200 flex items-center justify-between">
+        <div className="p-4 bg-blue-50 border-b border-blue-200 flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <Reply className="w-4 h-4 text-blue-500" />
             <div>
@@ -313,15 +313,15 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
           </div>
           <button 
             onClick={() => setReplyingTo(null)}
-            className="p-1 text-blue-500 hover:bg-blue-100 rounded"
+            className="p-2 text-blue-500 hover:bg-blue-100 rounded-full touch-manipulation"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      {/* Enhanced Messages */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-gray-50 to-white">
+      {/* Messages */}
+      <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {filteredMessages.map((msg) => (
           <div
             key={msg.id}
@@ -330,8 +330,8 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
             <div className="max-w-xs lg:max-w-md relative group">
               {/* Reply Reference */}
               {msg.replyTo && (
-                <div className="mb-1 ml-4">
-                  <div className="bg-gray-100 border-l-4 border-blue-500 p-2 rounded text-xs">
+                <div className="mb-2 ml-4">
+                  <div className="bg-gray-100 border-l-4 border-purple-500 p-2 rounded text-xs">
                     <p className="font-medium text-gray-600">
                       {getRepliedMessage(msg.replyTo)?.senderName || 'Contact'}
                     </p>
@@ -346,24 +346,24 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
               )}
 
               {editingMessage === msg.id ? (
-                <div className="bg-gray-100 p-3 rounded-2xl">
+                <div className="bg-gray-100 p-4 rounded-2xl">
                   <input
                     value={editText}
                     onChange={(e) => setEditText(e.target.value)}
-                    className="w-full p-2 border rounded"
+                    className="w-full p-3 border rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500"
                     onKeyPress={(e) => e.key === 'Enter' && saveEdit()}
                     autoFocus
                   />
-                  <div className="flex space-x-2 mt-2">
+                  <div className="flex space-x-2 mt-3">
                     <button 
                       onClick={saveEdit}
-                      className="px-3 py-1 bg-blue-500 text-white rounded text-xs"
+                      className="px-4 py-2 bg-purple-500 text-white rounded-xl text-sm font-medium hover:bg-purple-600 transition-colors"
                     >
                       Save
                     </button>
                     <button 
                       onClick={() => setEditingMessage(null)}
-                      className="px-3 py-1 bg-gray-500 text-white rounded text-xs"
+                      className="px-4 py-2 bg-gray-500 text-white rounded-xl text-sm font-medium hover:bg-gray-600 transition-colors"
                     >
                       Cancel
                     </button>
@@ -371,22 +371,22 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
                 </div>
               ) : (
                 <div
-                  className={`px-4 py-2 rounded-2xl cursor-pointer ${
+                  className={`px-4 py-3 rounded-2xl cursor-pointer transition-all duration-200 ${
                     msg.sender === 'me'
-                      ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white'
-                      : 'bg-white shadow-sm border'
-                  } ${msg.deleted ? 'opacity-60 italic' : ''}`}
+                      ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg hover:shadow-xl'
+                      : 'bg-white shadow-md border hover:shadow-lg'
+                  } ${msg.deleted ? 'opacity-60 italic' : ''} touch-manipulation active:scale-95`}
                   onClick={() => setSelectedMessage(selectedMessage === msg.id ? null : msg.id)}
                 >
                   {/* Group sender name */}
                   {chat.isGroup && msg.sender === 'other' && (
-                    <p className="text-xs font-medium mb-1 text-blue-600">
+                    <p className="text-xs font-bold mb-1 text-purple-200">
                       {msg.senderName}
                     </p>
                   )}
 
                   <div className="flex items-start justify-between">
-                    <p className="text-sm flex-1">{msg.text}</p>
+                    <p className="text-sm flex-1 leading-relaxed">{msg.text}</p>
                     <div className="flex items-center space-x-1 ml-2">
                       {msg.starred && (
                         <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
@@ -397,29 +397,25 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
                     </div>
                   </div>
                   
-                  <div className={`flex items-center justify-between mt-1 ${
+                  <div className={`flex items-center justify-between mt-2 ${
                     msg.sender === 'me' ? 'text-white/80' : 'text-gray-500'
                   }`}>
                     <div className="flex items-center space-x-1">
-                      <span className="text-xs">{msg.time}</span>
+                      <span className="text-xs font-medium">{msg.time}</span>
                       {msg.edited && (
                         <span className="text-xs opacity-75">(edited)</span>
                       )}
                     </div>
                     <div className="flex items-center space-x-1">
-                      {msg.sender === 'me' && (
-                        <span className={`text-xs ${msg.status === 'read' ? 'text-blue-200' : ''}`}>
-                          {getStatusIcon(msg.status)}
-                        </span>
-                      )}
+                      {msg.sender === 'me' && getStatusIcon(msg.status)}
                     </div>
                   </div>
 
                   {/* Reactions */}
                   {msg.reactions && Object.keys(msg.reactions).length > 0 && (
-                    <div className="flex space-x-1 mt-1">
+                    <div className="flex space-x-1 mt-2">
                       {Object.entries(msg.reactions).map(([reaction, count]) => (
-                        <div key={reaction} className="bg-white/20 rounded-full px-2 py-1 text-xs flex items-center space-x-1">
+                        <div key={reaction} className="bg-white/20 rounded-full px-2 py-1 text-xs flex items-center space-x-1 backdrop-blur-sm">
                           <span>{reactionEmojis[reaction as keyof MessageReactions]}</span>
                           <span>{count}</span>
                         </div>
@@ -431,31 +427,31 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
 
               {/* Message Actions Menu */}
               {selectedMessage === msg.id && (
-                <div className="absolute top-0 right-0 bg-white rounded-lg shadow-lg p-2 flex flex-col space-y-1 transform -translate-y-8 z-20 min-w-max">
+                <div className="absolute top-0 right-0 bg-white rounded-xl shadow-2xl p-2 flex flex-col space-y-1 transform -translate-y-8 z-20 min-w-max border">
                   <button
                     onClick={() => replyToMessage(msg)}
-                    className="flex items-center space-x-2 p-2 hover:bg-gray-100 rounded text-sm"
+                    className="flex items-center space-x-2 p-3 hover:bg-blue-50 rounded-lg text-sm transition-colors touch-manipulation"
                   >
                     <Reply className="w-4 h-4 text-blue-500" />
                     <span>Reply</span>
                   </button>
                   <button
                     onClick={() => forwardMessage(msg.id)}
-                    className="flex items-center space-x-2 p-2 hover:bg-gray-100 rounded text-sm"
+                    className="flex items-center space-x-2 p-3 hover:bg-green-50 rounded-lg text-sm transition-colors touch-manipulation"
                   >
                     <Forward className="w-4 h-4 text-green-500" />
                     <span>Forward</span>
                   </button>
                   <button
                     onClick={() => copyMessage(msg.text)}
-                    className="flex items-center space-x-2 p-2 hover:bg-gray-100 rounded text-sm"
+                    className="flex items-center space-x-2 p-3 hover:bg-gray-50 rounded-lg text-sm transition-colors touch-manipulation"
                   >
                     <Copy className="w-4 h-4 text-gray-500" />
                     <span>Copy</span>
                   </button>
                   <button
                     onClick={() => toggleStar(msg.id)}
-                    className="flex items-center space-x-2 p-2 hover:bg-gray-100 rounded text-sm"
+                    className="flex items-center space-x-2 p-3 hover:bg-yellow-50 rounded-lg text-sm transition-colors touch-manipulation"
                   >
                     <Star className={`w-4 h-4 ${msg.starred ? 'fill-yellow-400 text-yellow-400' : 'text-gray-400'}`} />
                     <span>{msg.starred ? 'Unstar' : 'Star'}</span>
@@ -463,7 +459,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
                   {msg.sender === 'me' && !msg.deleted && (
                     <button
                       onClick={() => startEdit(msg.id, msg.text)}
-                      className="flex items-center space-x-2 p-2 hover:bg-gray-100 rounded text-sm"
+                      className="flex items-center space-x-2 p-3 hover:bg-orange-50 rounded-lg text-sm transition-colors touch-manipulation"
                     >
                       <Edit3 className="w-4 h-4 text-orange-500" />
                       <span>Edit</span>
@@ -472,19 +468,19 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
                   {msg.sender === 'me' && (
                     <button
                       onClick={() => deleteMessage(msg.id)}
-                      className="flex items-center space-x-2 p-2 hover:bg-gray-100 rounded text-sm"
+                      className="flex items-center space-x-2 p-3 hover:bg-red-50 rounded-lg text-sm transition-colors touch-manipulation"
                     >
                       <Trash2 className="w-4 h-4 text-red-500" />
                       <span>Delete</span>
                     </button>
                   )}
-                  <div className="border-t pt-1">
+                  <div className="border-t pt-2">
                     <div className="flex space-x-1">
                       {Object.entries(reactionEmojis).map(([reaction, emoji]) => (
                         <button
                           key={reaction}
                           onClick={() => addReaction(msg.id, reaction as keyof MessageReactions)}
-                          className="p-1 hover:bg-gray-100 rounded text-lg"
+                          className="p-2 hover:bg-gray-100 rounded-lg text-lg transition-colors touch-manipulation"
                         >
                           {emoji}
                         </button>
@@ -499,7 +495,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
         
         {isTyping && (
           <div className="flex justify-start">
-            <div className="bg-white shadow-sm border px-4 py-2 rounded-2xl">
+            <div className="bg-white shadow-md border px-4 py-3 rounded-2xl">
               <div className="flex space-x-1">
                 <div className="w-2 h-2 bg-gray-400 rounded-full animate-pulse"></div>
                 <div className="w-2 h-2 bg-gray-400 rounded-full animate-pulse" style={{ animationDelay: '0.2s' }}></div>
@@ -513,25 +509,34 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
       </div>
 
       {/* Enhanced Message Input */}
-      <div className="p-4 bg-white border-t">
-        <div className="flex items-center space-x-2">
+      <div className="p-4 bg-white border-t shadow-lg">
+        <div className="flex items-center space-x-3">
           <div className="relative">
             <button 
               onClick={() => setShowAttachMenu(!showAttachMenu)}
-              className="p-2 text-gray-500 hover:bg-gray-100 rounded-full"
+              className="p-3 text-gray-500 hover:bg-gray-100 rounded-full transition-colors touch-manipulation active:scale-95"
             >
               <Plus className="w-6 h-6" />
             </button>
             
             {showAttachMenu && (
-              <div className="absolute bottom-full left-0 mb-2 bg-white rounded-lg shadow-lg p-2 flex space-x-2">
-                <button className="p-3 bg-blue-100 text-blue-600 rounded-lg hover:bg-blue-200">
+              <div className="absolute bottom-full left-0 mb-2 bg-white rounded-xl shadow-xl p-3 flex space-x-2 border">
+                <button 
+                  onClick={() => setShowAttachMenu(false)}
+                  className="p-3 bg-blue-100 text-blue-600 rounded-xl hover:bg-blue-200 transition-colors touch-manipulation"
+                >
                   <Camera className="w-5 h-5" />
                 </button>
-                <button className="p-3 bg-green-100 text-green-600 rounded-lg hover:bg-green-200">
+                <button 
+                  onClick={() => setShowAttachMenu(false)}
+                  className="p-3 bg-green-100 text-green-600 rounded-xl hover:bg-green-200 transition-colors touch-manipulation"
+                >
                   <Paperclip className="w-5 h-5" />
                 </button>
-                <button className="p-3 bg-red-100 text-red-600 rounded-lg hover:bg-red-200">
+                <button 
+                  onClick={() => setShowAttachMenu(false)}
+                  className="p-3 bg-red-100 text-red-600 rounded-xl hover:bg-red-200 transition-colors touch-manipulation"
+                >
                   <MapPin className="w-5 h-5" />
                 </button>
               </div>
@@ -545,9 +550,9 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
               onChange={(e) => setMessage(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && sendMessage()}
               placeholder="Type a message..."
-              className="w-full px-4 py-3 bg-gray-100 rounded-full border-none focus:outline-none focus:ring-2 focus:ring-blue-500 pr-12"
+              className="w-full px-4 py-4 bg-gray-100 rounded-2xl border-none focus:outline-none focus:ring-2 focus:ring-purple-500 pr-12 transition-all"
             />
-            <button className="absolute right-3 top-3 text-gray-500 hover:text-gray-700">
+            <button className="absolute right-3 top-4 text-gray-500 hover:text-gray-700 touch-manipulation">
               <Smile className="w-5 h-5" />
             </button>
           </div>
@@ -555,12 +560,12 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
           {message.trim() ? (
             <button
               onClick={sendMessage}
-              className="p-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-full hover:shadow-lg transition-all duration-200 hover:scale-105"
+              className="p-4 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-2xl hover:shadow-xl transition-all duration-200 hover:scale-105 touch-manipulation active:scale-95"
             >
               <Send className="w-5 h-5" />
             </button>
           ) : (
-            <button className="p-3 text-gray-500 hover:bg-gray-100 rounded-full">
+            <button className="p-4 text-gray-500 hover:bg-gray-100 rounded-2xl transition-colors touch-manipulation active:scale-95">
               <Mic className="w-6 h-6" />
             </button>
           )}
