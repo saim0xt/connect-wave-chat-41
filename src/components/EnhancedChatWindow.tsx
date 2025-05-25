@@ -1,4 +1,3 @@
-
 import React, { useState, useRef, useEffect } from 'react';
 import { ArrowLeft, Phone, Video, Send, Plus, Mic, MicOff, Heart, ThumbsUp, Laugh, Angry, MoreVertical, Reply, Forward, Star, Edit3, Trash2, Copy, Search, Paperclip, Camera, MapPin, Smile, X, Check, CheckCheck, Play, Pause, Download, File, User, Clock, Shield, Eye, EyeOff } from 'lucide-react';
 import { Message, MessageReactions, Chat, User as UserType } from '../types/Message';
@@ -82,6 +81,23 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({ chat, onBack })
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recordingInterval = useRef<NodeJS.Timeout>();
+
+  // Add click outside handler
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      setSelectedMessage(null);
+      setShowAttachMenu(false);
+      setShowEmojiPicker(false);
+    };
+
+    if (selectedMessage || showAttachMenu || showEmojiPicker) {
+      document.addEventListener('mousedown', handleClickOutside);
+    }
+
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+    };
+  }, [selectedMessage, showAttachMenu, showEmojiPicker]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -233,7 +249,10 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({ chat, onBack })
                 ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg hover:shadow-xl'
                 : 'bg-white shadow-md border hover:shadow-lg'
             } ${msg.deleted ? 'opacity-60 italic' : ''}`}
-            onClick={() => setSelectedMessage(selectedMessage === msg.id ? null : msg.id)}
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedMessage(selectedMessage === msg.id ? null : msg.id);
+            }}
           >
             {chat.isGroup && !isMe && (
               <p className="text-xs font-bold mb-1 text-purple-200">
@@ -345,7 +364,10 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({ chat, onBack })
 
           {/* Message Actions Menu */}
           {selectedMessage === msg.id && (
-            <div className="absolute top-0 right-0 bg-white rounded-xl shadow-2xl p-2 flex flex-col space-y-1 transform -translate-y-8 z-20 min-w-max border">
+            <div 
+              className="absolute top-0 right-0 bg-white rounded-xl shadow-2xl p-2 flex flex-col space-y-1 transform -translate-y-8 z-20 min-w-max border"
+              onClick={(e) => e.stopPropagation()}
+            >
               <button className="flex items-center space-x-2 p-3 hover:bg-blue-50 rounded-lg text-sm">
                 <Reply className="w-4 h-4 text-blue-500" />
                 <span>Reply</span>
