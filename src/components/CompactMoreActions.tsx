@@ -1,8 +1,17 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Users, Radio, Share, Megaphone, UserPlus, Settings, Archive, Star } from 'lucide-react';
+import CompactBottomSheet from './CompactBottomSheet';
+import CompactCreateGroup from './CompactCreateGroup';
+import CompactNewBroadcast from './CompactNewBroadcast';
+import CompactInviteFriends from './CompactInviteFriends';
+import CompactCreateChannel from './CompactCreateChannel';
+import CompactStarredMessages from './CompactStarredMessages';
+import CompactArchivedChats from './CompactArchivedChats';
 
 const CompactMoreActions: React.FC = () => {
+  const [activeSheet, setActiveSheet] = useState<string | null>(null);
+
   const actions = [
     {
       id: 'group',
@@ -64,32 +73,74 @@ const CompactMoreActions: React.FC = () => {
 
   const handleAction = (actionId: string) => {
     console.log(`Action triggered: ${actionId}`);
-    // TODO: Implement specific actions
+    
+    if (actionId === 'settings') {
+      // TODO: Navigate to settings or trigger settings action
+      return;
+    }
+    
+    setActiveSheet(actionId);
+  };
+
+  const getSheetTitle = (sheetId: string) => {
+    const action = actions.find(a => a.id === sheetId);
+    return action?.title || '';
+  };
+
+  const renderSheetContent = (sheetId: string) => {
+    switch (sheetId) {
+      case 'group':
+        return <CompactCreateGroup />;
+      case 'broadcast':
+        return <CompactNewBroadcast />;
+      case 'invite':
+        return <CompactInviteFriends />;
+      case 'channel':
+        return <CompactCreateChannel />;
+      case 'starred':
+        return <CompactStarredMessages />;
+      case 'archived':
+        return <CompactArchivedChats />;
+      default:
+        return null;
+    }
   };
 
   return (
-    <div className="p-4">
-      <div className="grid grid-cols-2 gap-3">
-        {actions.map((action) => {
-          const IconComponent = action.icon;
-          return (
-            <button
-              key={action.id}
-              onClick={() => handleAction(action.id)}
-              className="flex flex-col items-center space-y-2 p-4 bg-white hover:bg-gray-50 rounded-xl border border-gray-100 transition-all duration-200 hover:shadow-sm"
-            >
-              <div className={`w-10 h-10 ${action.bgColor} rounded-full flex items-center justify-center`}>
-                <IconComponent className={`w-5 h-5 ${action.color}`} />
-              </div>
-              <div className="text-center">
-                <h4 className="font-medium text-gray-900 text-xs">{action.title}</h4>
-                <p className="text-xs text-gray-500 mt-0.5">{action.description}</p>
-              </div>
-            </button>
-          );
-        })}
+    <>
+      <div className="p-4">
+        <div className="grid grid-cols-2 gap-3">
+          {actions.map((action) => {
+            const IconComponent = action.icon;
+            return (
+              <button
+                key={action.id}
+                onClick={() => handleAction(action.id)}
+                className="flex flex-col items-center space-y-2 p-4 bg-white hover:bg-gray-50 rounded-xl border border-gray-100 transition-all duration-200 hover:shadow-sm"
+              >
+                <div className={`w-10 h-10 ${action.bgColor} rounded-full flex items-center justify-center`}>
+                  <IconComponent className={`w-5 h-5 ${action.color}`} />
+                </div>
+                <div className="text-center">
+                  <h4 className="font-medium text-gray-900 text-xs">{action.title}</h4>
+                  <p className="text-xs text-gray-500 mt-0.5">{action.description}</p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
-    </div>
+
+      {/* Individual Action Sheets */}
+      <CompactBottomSheet
+        isOpen={activeSheet !== null}
+        onClose={() => setActiveSheet(null)}
+        title={getSheetTitle(activeSheet || '')}
+        height="lg"
+      >
+        {activeSheet && renderSheetContent(activeSheet)}
+      </CompactBottomSheet>
+    </>
   );
 };
 
