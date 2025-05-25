@@ -1,12 +1,15 @@
 
-import React from 'react';
-import { Reply, Forward, Star, Edit3, Trash2, Copy, Heart, ThumbsUp, Laugh, Angry, Zap, MoreHorizontal } from 'lucide-react';
+import React, { useState } from 'react';
+import { Reply, Forward, Star, Edit3, Trash2, Copy, Heart, ThumbsUp, Laugh, Angry, Zap, MoreHorizontal, Clock, Globe, Bot, MessageSquare } from 'lucide-react';
 import {
   ContextMenu,
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuSeparator,
   ContextMenuTrigger,
+  ContextMenuSub,
+  ContextMenuSubContent,
+  ContextMenuSubTrigger,
 } from "@/components/ui/context-menu";
 import { Message, MessageReactions } from '../types/Message';
 
@@ -37,12 +40,19 @@ const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
   onReact,
   onBump
 }) => {
+  const [showAIFeatures, setShowAIFeatures] = useState(false);
+
   const reactionEmojis = [
     { key: 'heart', emoji: '❤️', icon: Heart },
     { key: 'thumbsUp', emoji: '👍', icon: ThumbsUp },
     { key: 'laugh', emoji: '😂', icon: Laugh },
     { key: 'angry', emoji: '😠', icon: Angry }
   ];
+
+  const handleAIAction = (action: string) => {
+    console.log(`AI Action: ${action} for message:`, message.text);
+    // TODO: Implement AI actions when backend is ready
+  };
 
   return (
     <ContextMenu>
@@ -85,6 +95,43 @@ const MessageContextMenu: React.FC<MessageContextMenuProps> = ({
           <Zap className="w-4 h-4 mr-2" />
           Bump
         </ContextMenuItem>
+
+        <ContextMenuSeparator />
+
+        {/* AI Features Sub-menu */}
+        <ContextMenuSub>
+          <ContextMenuSubTrigger>
+            <Zap className="w-4 h-4 mr-2 text-purple-500" />
+            AI Tools
+          </ContextMenuSubTrigger>
+          <ContextMenuSubContent className="w-48">
+            <ContextMenuItem onClick={() => handleAIAction('smart-reply')}>
+              <MessageSquare className="w-4 h-4 mr-2 text-blue-500" />
+              Smart Reply
+            </ContextMenuItem>
+            <ContextMenuItem onClick={() => handleAIAction('schedule')}>
+              <Clock className="w-4 h-4 mr-2 text-green-500" />
+              Schedule Send
+            </ContextMenuItem>
+            <ContextMenuItem onClick={() => handleAIAction('translate')}>
+              <Globe className="w-4 h-4 mr-2 text-orange-500" />
+              Translate
+            </ContextMenuItem>
+            <ContextMenuItem onClick={() => handleAIAction('auto-reply')}>
+              <Bot className="w-4 h-4 mr-2 text-indigo-500" />
+              Auto Reply
+            </ContextMenuItem>
+            <ContextMenuSeparator />
+            <ContextMenuItem onClick={() => handleAIAction('improve-tone')}>
+              <Edit3 className="w-4 h-4 mr-2 text-pink-500" />
+              Improve Tone
+            </ContextMenuItem>
+            <ContextMenuItem onClick={() => handleAIAction('summarize')}>
+              <MessageSquare className="w-4 h-4 mr-2 text-teal-500" />
+              Summarize
+            </ContextMenuItem>
+          </ContextMenuSubContent>
+        </ContextMenuSub>
 
         <ContextMenuSeparator />
 

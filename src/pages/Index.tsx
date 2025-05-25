@@ -8,7 +8,6 @@ import SettingsPanel from '../components/SettingsPanel';
 import EnhancedStatusPanel from '../components/EnhancedStatusPanel';
 import EnhancedCallsPanel from '../components/EnhancedCallsPanel';
 import CallingInterface from '../components/CallingInterface';
-import AIToolsTabs from '../components/ai/AIToolsTabs';
 import { MessageSquare, Users, Settings, Phone, Camera, Zap } from 'lucide-react';
 import { Chat } from '../types/Message';
 import { useCallContext } from '../App';
@@ -80,20 +79,12 @@ const Index = () => {
     switch (activeView) {
       case 'chats':
         return selectedChat ? (
-          <div className="h-full flex flex-col">
-            <div className="flex-1 min-h-0">
-              <EnhancedChatWindow 
-                chat={selectedChat} 
-                onBack={() => setSelectedChat(null)}
-                onCall={(contact) => handleStartCall(contact, false)}
-                onVideoCall={(contact) => handleStartCall(contact, true)}
-              />
-            </div>
-            {/* AI Tools Tabs - Compact and Scrollable */}
-            <div className="flex-shrink-0">
-              <AIToolsTabs />
-            </div>
-          </div>
+          <EnhancedChatWindow 
+            chat={selectedChat} 
+            onBack={() => setSelectedChat(null)}
+            onCall={(contact) => handleStartCall(contact, false)}
+            onVideoCall={(contact) => handleStartCall(contact, true)}
+          />
         ) : (
           <ChatList onSelectChat={setSelectedChat} />
         );
