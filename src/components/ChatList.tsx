@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
 import { Search, Camera, Edit, Pin, Archive, MoreVertical, Users, MessageCircle, Video, Phone, Plus, User } from 'lucide-react';
 import { Chat } from '../types/Message';
-import ChatContextMenu from './ChatContextMenu';
-
 interface ChatListProps {
   onSelectChat: (chat: Chat) => void;
   onNewChat?: () => void;
@@ -10,7 +8,6 @@ interface ChatListProps {
   onNewChatActions?: () => void;
   onChatLongPress?: (chat: Chat) => void;
 }
-
 const ChatList: React.FC<ChatListProps> = ({
   onSelectChat,
   onNewChat,
@@ -20,9 +17,6 @@ const ChatList: React.FC<ChatListProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState('all');
-  const [contextMenuChat, setContextMenuChat] = useState<Chat | null>(null);
-  const [contextMenuOpen, setContextMenuOpen] = useState(false);
-
   const chats: Chat[] = [{
     id: 1,
     name: 'Sarah Wilson',
@@ -117,7 +111,6 @@ const ChatList: React.FC<ChatListProps> = ({
     participants: ['Jake', 'Ryan', 'Sam', 'You'],
     description: 'Weekly gaming sessions'
   }];
-
   const filteredChats = chats.filter(chat => {
     const matchesSearch = chat.name.toLowerCase().includes(searchQuery.toLowerCase()) || chat.lastMessage.toLowerCase().includes(searchQuery.toLowerCase());
     if (activeFilter === 'groups') return matchesSearch && chat.isGroup;
@@ -125,135 +118,65 @@ const ChatList: React.FC<ChatListProps> = ({
     if (activeFilter === 'personal') return matchesSearch && !chat.isGroup;
     return matchesSearch;
   });
-
   const pinnedChats = filteredChats.filter(chat => chat.pinned);
   const regularChats = filteredChats.filter(chat => !chat.pinned);
-
   const getTotalUnread = () => {
     return chats.reduce((total, chat) => total + chat.unread, 0);
   };
-
   const handleChatSelect = (chat: Chat) => {
-    if (contextMenuOpen) {
-      setContextMenuOpen(false);
-      return;
-    }
     onSelectChat(chat);
   };
-
-  const handleChatLongPress = (chat: Chat) => {
-    setContextMenuChat(chat);
-    setContextMenuOpen(true);
+  const handleChatContextMenu = (chat: Chat, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    onChatLongPress?.(chat);
   };
-
-  const handleContextMenuAction = (action: string, chat: Chat) => {
-    console.log(`${action} action for chat:`, chat.name);
-    // TODO: Implement actual functionality for each action
-    switch (action) {
-      case 'pin':
-        console.log(`${chat.pinned ? 'Unpinning' : 'Pinning'} chat: ${chat.name}`);
-        break;
-      case 'remove':
-        console.log(`Removing chat: ${chat.name}`);
-        break;
-      case 'block':
-        console.log(`Blocking contact: ${chat.name}`);
-        break;
-      case 'report':
-        console.log(`Reporting ${chat.isGroup ? 'group' : 'contact'}: ${chat.name}`);
-        break;
-      case 'archive':
-        console.log(`Archiving chat: ${chat.name}`);
-        break;
-      case 'mute':
-        console.log(`${chat.muted ? 'Unmuting' : 'Muting'} chat: ${chat.name}`);
-        break;
-      case 'markUnread':
-        console.log(`Marking chat as unread: ${chat.name}`);
-        break;
-    }
-  };
-
-  const renderChat = (chat: Chat) => {
-    const isContextMenuChat = contextMenuChat?.id === chat.id;
-    
-    return (
-      <ChatContextMenu
-        key={chat.id}
-        chat={chat}
-        isOpen={isContextMenuChat && contextMenuOpen}
-        onOpenChange={(open) => {
-          if (!open) {
-            setContextMenuOpen(false);
-            setContextMenuChat(null);
-          }
-        }}
-        onPin={() => handleContextMenuAction('pin', chat)}
-        onRemove={() => handleContextMenuAction('remove', chat)}
-        onBlock={() => handleContextMenuAction('block', chat)}
-        onReport={() => handleContextMenuAction('report', chat)}
-        onArchive={() => handleContextMenuAction('archive', chat)}
-        onMute={() => handleContextMenuAction('mute', chat)}
-        onMarkUnread={() => handleContextMenuAction('markUnread', chat)}
-      >
-        <div
-          onClick={() => handleChatSelect(chat)}
-          onContextMenu={(e) => {
-            e.preventDefault();
-            handleChatLongPress(chat);
-          }}
-          onTouchStart={() => {
-            // Handle long press on mobile
-            let pressTimer = setTimeout(() => {
-              handleChatLongPress(chat);
-            }, 500);
-            const handleTouchEnd = () => {
-              clearTimeout(pressTimer);
-              document.removeEventListener('touchend', handleTouchEnd);
-            };
-            document.addEventListener('touchend', handleTouchEnd);
-          }}
-          className="flex items-center space-x-3 p-4 hover:bg-gradient-to-r hover:from-purple-50 hover:to-blue-50 cursor-pointer transition-all duration-200 border-b border-gray-100 group"
-        >
-          <div className="relative flex-shrink-0">
-            <div className="w-12 h-12 bg-gradient-to-r from-purple-400 via-blue-400 to-indigo-500 rounded-full flex items-center justify-center shadow-lg">
-              <span className="text-white font-bold text-sm">
-                {chat.name.split(' ').map(n => n[0]).join('').substring(0, 2)}
-              </span>
-            </div>
-            {chat.online && !chat.isGroup && <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>}
-            {chat.isGroup && <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-yellow-500 rounded-full flex items-center justify-center border-2 border-white">
-                <Users className="w-2 h-2 text-white" />
-              </div>}
-            {chat.muted && <div className="absolute -top-1 -right-1 w-4 h-4 bg-gray-500 rounded-full flex items-center justify-center border-2 border-white">
-                <span className="text-white text-xs">🔇</span>
-              </div>}
-          </div>
-          
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center justify-between mb-1">
-              <div className="flex items-center space-x-2 min-w-0">
-                <h3 className="font-bold text-gray-900 truncate text-sm">{chat.name}</h3>
-                {chat.pinned && <Pin className="w-3 h-3 text-purple-500 flex-shrink-0" />}
-              </div>
-              <span className="text-xs text-gray-500 font-medium flex-shrink-0">{chat.time}</span>
-            </div>
-            <p className="text-sm text-gray-600 truncate font-medium">{chat.lastMessage}</p>
-            {chat.isGroup && chat.description && <p className="text-xs text-gray-400 truncate">{chat.description}</p>}
-          </div>
-          
-          <div className="flex flex-col items-end space-y-1 flex-shrink-0">
-            {chat.unread > 0 && <div className={`min-w-5 h-5 ${chat.muted ? 'bg-gray-400' : 'bg-gradient-to-r from-purple-500 to-blue-500'} rounded-full flex items-center justify-center px-1`}>
-                <span className="text-xs text-white font-bold">
-                  {chat.unread > 99 ? '99+' : chat.unread}
-                </span>
-              </div>}
-          </div>
+  const renderChat = (chat: Chat) => <div key={chat.id} onClick={() => handleChatSelect(chat)} onContextMenu={e => handleChatContextMenu(chat, e)} onTouchStart={() => {
+    // Handle long press on mobile
+    let pressTimer = setTimeout(() => {
+      onChatLongPress?.(chat);
+    }, 500);
+    const handleTouchEnd = () => {
+      clearTimeout(pressTimer);
+      document.removeEventListener('touchend', handleTouchEnd);
+    };
+    document.addEventListener('touchend', handleTouchEnd);
+  }} className="flex items-center space-x-3 p-4 hover:bg-gradient-to-r hover:from-purple-50 hover:to-blue-50 cursor-pointer transition-all duration-200 border-b border-gray-100 group">
+      <div className="relative flex-shrink-0">
+        <div className="w-12 h-12 bg-gradient-to-r from-purple-400 via-blue-400 to-indigo-500 rounded-full flex items-center justify-center shadow-lg">
+          <span className="text-white font-bold text-sm">
+            {chat.name.split(' ').map(n => n[0]).join('').substring(0, 2)}
+          </span>
         </div>
-      </ChatContextMenu>
-    );
-  };
-
+        {chat.online && !chat.isGroup && <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>}
+        {chat.isGroup && <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-yellow-500 rounded-full flex items-center justify-center border-2 border-white">
+            <Users className="w-2 h-2 text-white" />
+          </div>}
+        {chat.muted && <div className="absolute -top-1 -right-1 w-4 h-4 bg-gray-500 rounded-full flex items-center justify-center border-2 border-white">
+            <span className="text-white text-xs">🔇</span>
+          </div>}
+      </div>
+      
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center justify-between mb-1">
+          <div className="flex items-center space-x-2 min-w-0">
+            <h3 className="font-bold text-gray-900 truncate text-sm">{chat.name}</h3>
+            {chat.pinned && <Pin className="w-3 h-3 text-purple-500 flex-shrink-0" />}
+          </div>
+          <span className="text-xs text-gray-500 font-medium flex-shrink-0">{chat.time}</span>
+        </div>
+        <p className="text-sm text-gray-600 truncate font-medium">{chat.lastMessage}</p>
+        {chat.isGroup && chat.description && <p className="text-xs text-gray-400 truncate">{chat.description}</p>}
+      </div>
+      
+      <div className="flex flex-col items-end space-y-1 flex-shrink-0">
+        {chat.unread > 0 && <div className={`min-w-5 h-5 ${chat.muted ? 'bg-gray-400' : 'bg-gradient-to-r from-purple-500 to-blue-500'} rounded-full flex items-center justify-center px-1`}>
+            <span className="text-xs text-white font-bold">
+              {chat.unread > 99 ? '99+' : chat.unread}
+            </span>
+          </div>}
+      </div>
+    </div>;
   return <div className="h-full flex flex-col bg-white overflow-hidden">
       {/* Header */}
       <div className="p-4 border-b bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-50 flex-shrink-0">
@@ -364,5 +287,4 @@ const ChatList: React.FC<ChatListProps> = ({
       
     </div>;
 };
-
 export default ChatList;
