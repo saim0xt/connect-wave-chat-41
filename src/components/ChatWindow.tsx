@@ -7,11 +7,9 @@ import CallingInterface from './CallingInterface';
 interface ChatWindowProps {
   chat: Chat;
   onBack: () => void;
-  onCallStart?: () => void;
-  onCallEnd?: () => void;
 }
 
-const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack, onCallStart, onCallEnd }) => {
+const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
   const [message, setMessage] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
@@ -232,7 +230,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack, onCallStart, onCa
     setCallingType('voice');
     setShowCalling(true);
     setIsIncomingCall(false);
-    onCallStart?.();
   };
 
   const handleVideoCall = () => {
@@ -240,26 +237,12 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack, onCallStart, onCa
     setCallingType('video');
     setShowCalling(true);
     setIsIncomingCall(false);
-    onCallStart?.();
   };
 
   const handleEndCall = () => {
     console.log('Call ended');
     setShowCalling(false);
     setIsIncomingCall(false);
-    onCallEnd?.();
-  };
-
-  const handleAcceptCall = () => {
-    console.log('Call accepted');
-    setIsIncomingCall(false);
-  };
-
-  const handleDeclineCall = () => {
-    console.log('Call declined');
-    setShowCalling(false);
-    setIsIncomingCall(false);
-    onCallEnd?.();
   };
 
   const handleContactInfo = () => {
@@ -292,11 +275,6 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack, onCallStart, onCa
     console.log('Block contact', chat.name);
   };
 
-  const getSurname = (fullName: string) => {
-    const names = fullName.split(' ');
-    return names.length > 1 ? names[names.length - 1] : fullName;
-  };
-
   if (showCalling) {
     return (
       <CallingInterface
@@ -304,8 +282,8 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack, onCallStart, onCa
         isVideo={callingType === 'video'}
         isIncoming={isIncomingCall}
         onEndCall={handleEndCall}
-        onAcceptCall={handleAcceptCall}
-        onDeclineCall={handleDeclineCall}
+        onAcceptCall={() => setIsIncomingCall(false)}
+        onDeclineCall={handleEndCall}
       />
     );
   }
@@ -338,7 +316,7 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack, onCallStart, onCa
         </div>
         
         <div className="flex-1">
-          <h2 className="font-bold text-lg">{getSurname(chat.name)}</h2>
+          <h2 className="font-bold text-lg">{chat.name}</h2>
           <p className="text-sm text-white/90">
             {chat.isGroup 
               ? `${chat.participants?.length || 0} participants`

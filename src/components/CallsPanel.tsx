@@ -12,11 +12,7 @@ interface Call {
   participants?: number;
   avatar?: string;
 }
-interface CallsPanelProps {
-  onCallStart?: () => void;
-  onCallEnd?: () => void;
-}
-const CallsPanel: React.FC<CallsPanelProps> = ({ onCallStart, onCallEnd }) => {
+const CallsPanel: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedFilter, setSelectedFilter] = useState<'all' | 'missed' | 'outgoing' | 'incoming'>('all');
   const [showCalling, setShowCalling] = useState(false);
@@ -113,14 +109,12 @@ const CallsPanel: React.FC<CallsPanelProps> = ({ onCallStart, onCallEnd }) => {
     setCallingType(type);
     setShowCalling(true);
     setIsIncomingCall(false);
-    onCallStart?.();
   };
   const handleEndCall = () => {
     console.log('Call ended');
     setShowCalling(false);
     setCallingContact(null);
     setIsIncomingCall(false);
-    onCallEnd?.();
   };
   const handleAcceptCall = () => {
     console.log('Call accepted');
@@ -131,7 +125,6 @@ const CallsPanel: React.FC<CallsPanelProps> = ({ onCallStart, onCallEnd }) => {
     setShowCalling(false);
     setCallingContact(null);
     setIsIncomingCall(false);
-    onCallEnd?.();
   };
   if (showCalling && callingContact) {
     return <CallingInterface contact={callingContact} isVideo={callingType === 'video'} isIncoming={isIncomingCall} onEndCall={handleEndCall} onAcceptCall={handleAcceptCall} onDeclineCall={handleDeclineCall} />;

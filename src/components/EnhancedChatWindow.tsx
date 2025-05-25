@@ -7,11 +7,9 @@ import CallingInterface from './CallingInterface';
 interface EnhancedChatWindowProps {
   chat: Chat;
   onBack: () => void;
-  onCallStart?: () => void;
-  onCallEnd?: () => void;
 }
 
-const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({ chat, onBack, onCallStart, onCallEnd }) => {
+const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({ chat, onBack }) => {
   const [message, setMessage] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [showSearch, setShowSearch] = useState(false);
@@ -90,13 +88,12 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({ chat, onBack, o
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recordingInterval = useRef<NodeJS.Timeout>();
 
-  // Call handlers with prop callbacks
+  // Call handlers
   const handleVoiceCall = () => {
     console.log('Starting voice call with', chat.name);
     setCallingType('voice');
     setShowCalling(true);
     setIsIncomingCall(false);
-    onCallStart?.();
   };
 
   const handleVideoCall = () => {
@@ -104,14 +101,12 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({ chat, onBack, o
     setCallingType('video');
     setShowCalling(true);
     setIsIncomingCall(false);
-    onCallStart?.();
   };
 
   const handleEndCall = () => {
     console.log('Call ended');
     setShowCalling(false);
     setIsIncomingCall(false);
-    onCallEnd?.();
   };
 
   const handleAcceptCall = () => {
@@ -123,7 +118,6 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({ chat, onBack, o
     console.log('Call declined');
     setShowCalling(false);
     setIsIncomingCall(false);
-    onCallEnd?.();
   };
 
   // Options menu handlers
@@ -297,12 +291,6 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({ chat, onBack, o
     const minutes = Math.floor(seconds / 60);
     const remainingSeconds = seconds % 60;
     return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
-  };
-
-  // Get surname from full name
-  const getSurname = (fullName: string) => {
-    const names = fullName.split(' ');
-    return names.length > 1 ? names[names.length - 1] : fullName;
   };
 
   // Show calling interface if active
@@ -551,7 +539,7 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({ chat, onBack, o
         
         <div className="flex-1">
           <div className="flex items-center space-x-2">
-            <h2 className="font-bold text-lg">{getSurname(chat.name)}</h2>
+            <h2 className="font-bold text-lg">{chat.name}</h2>
             {chat.encryptionKey && <Shield className="w-4 h-4 text-green-300" />}
           </div>
           <p className="text-sm text-white/90">
