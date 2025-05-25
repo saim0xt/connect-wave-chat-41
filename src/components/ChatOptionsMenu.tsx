@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { MoreVertical, Settings, UserCheck, VolumeX, Trash2, AlertTriangle, Ban, Search, Star, Archive, Pin, Download, Volume2, Bell, BellOff, Image, FileText, Share, Clock, Bot, MessageSquare } from 'lucide-react';
 import {
@@ -20,6 +19,9 @@ import { Chat } from '../types/Message';
 import ContactInfoDialog from './ContactInfoDialog';
 import MediaGalleryDialog from './MediaGalleryDialog';
 import ChatSettingsDialog from './ChatSettingsDialog';
+import ScheduleSendScreen from './ai/ScheduleSendScreen';
+import AutoReplyScreen from './ai/AutoReplyScreen';
+import SummarizeChatScreen from './ai/SummarizeChatScreen';
 
 interface ChatOptionsMenuProps {
   chat: Chat;
@@ -53,6 +55,9 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
   const [showClearDialog, setShowClearDialog] = useState(false);
   const [showBlockDialog, setShowBlockDialog] = useState(false);
   const [showReportDialog, setShowReportDialog] = useState(false);
+  const [showScheduleSend, setShowScheduleSend] = useState(false);
+  const [showAutoReply, setShowAutoReply] = useState(false);
+  const [showSummarizeChat, setShowSummarizeChat] = useState(false);
 
   const handleItemClick = (action: () => void) => {
     action();
@@ -74,12 +79,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
   const handleReportChat = () => {
     setShowReportDialog(false);
     onReportChat();
-    setIsOpen(false);
-  };
-
-  const handleAIAction = (action: string) => {
-    console.log(`AI Action: ${action} for chat:`, chat.name);
-    // TODO: Implement AI actions when backend is ready
     setIsOpen(false);
   };
 
@@ -147,7 +146,10 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
           
           {/* AI Features Section */}
           <DropdownMenuItem 
-            onClick={() => handleAIAction('schedule-send')}
+            onClick={() => {
+              setShowScheduleSend(true);
+              setIsOpen(false);
+            }}
             className="flex items-center space-x-3 px-4 py-3 hover:bg-purple-50 transition-colors cursor-pointer"
           >
             <Clock className="w-5 h-5 text-purple-600" />
@@ -158,7 +160,10 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
           </DropdownMenuItem>
           
           <DropdownMenuItem 
-            onClick={() => handleAIAction('auto-reply')}
+            onClick={() => {
+              setShowAutoReply(true);
+              setIsOpen(false);
+            }}
             className="flex items-center space-x-3 px-4 py-3 hover:bg-indigo-50 transition-colors cursor-pointer"
           >
             <Bot className="w-5 h-5 text-indigo-600" />
@@ -169,7 +174,10 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
           </DropdownMenuItem>
           
           <DropdownMenuItem 
-            onClick={() => handleAIAction('summarize-chat')}
+            onClick={() => {
+              setShowSummarizeChat(true);
+              setIsOpen(false);
+            }}
             className="flex items-center space-x-3 px-4 py-3 hover:bg-teal-50 transition-colors cursor-pointer"
           >
             <MessageSquare className="w-5 h-5 text-teal-600" />
@@ -374,7 +382,26 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
         onUpdateSettings={handleUpdateChatSettings}
       />
 
-      {/* Clear Chat Dialog */}
+      {/* AI Feature Screens */}
+      <ScheduleSendScreen
+        isOpen={showScheduleSend}
+        onClose={() => setShowScheduleSend(false)}
+        chatName={chat.name}
+      />
+
+      <AutoReplyScreen
+        isOpen={showAutoReply}
+        onClose={() => setShowAutoReply(false)}
+        chatName={chat.name}
+      />
+
+      <SummarizeChatScreen
+        isOpen={showSummarizeChat}
+        onClose={() => setShowSummarizeChat(false)}
+        chatName={chat.name}
+      />
+
+      {/* Confirmation Dialogs */}
       <Dialog open={showClearDialog} onOpenChange={setShowClearDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
