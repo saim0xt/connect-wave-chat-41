@@ -195,6 +195,33 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
     status: 'read' as const
   };
 
+  const sampleThreadMessages = [
+    {
+      id: 2,
+      text: "I think we should prioritize the frontend work first.",
+      sender: 'me' as const,
+      senderName: 'You',
+      time: '2:16 PM',
+      status: 'read' as const
+    },
+    {
+      id: 3,
+      text: "That makes sense. When can we start?",
+      sender: 'other' as const,
+      senderName: chat.name,
+      time: '2:17 PM',
+      status: 'read' as const
+    }
+  ];
+
+  const handleSendThreadReply = (text: string) => {
+    console.log('Thread reply sent:', text);
+  };
+
+  const handleThreadReact = (messageId: number, reaction: any) => {
+    console.log('Thread reaction:', messageId, reaction);
+  };
+
   return (
     <>
       <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
@@ -681,12 +708,17 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
         </DialogContent>
       </Dialog>
 
-      <ThreadView
-        isOpen={showThreadView}
-        onClose={() => setShowThreadView(false)}
-        originalMessage={sampleMessage}
-        chatName={chat.name}
-      />
+      <Dialog open={showThreadView} onOpenChange={setShowThreadView}>
+        <DialogContent className="max-w-4xl h-[80vh] p-0 overflow-hidden">
+          <ThreadView
+            parentMessage={sampleMessage}
+            threadMessages={sampleThreadMessages}
+            onBack={() => setShowThreadView(false)}
+            onSendReply={handleSendThreadReply}
+            onReact={handleThreadReact}
+          />
+        </DialogContent>
+      </Dialog>
 
       <PollCreator
         isOpen={showPollCreator}
