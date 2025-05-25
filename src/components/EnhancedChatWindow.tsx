@@ -1,11 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { ArrowLeft, Phone, Video, MoreVertical, Smile, Paperclip, Mic, Send, Check, CheckCheck, Image, Camera, File, MapPin } from 'lucide-react';
+import { ArrowLeft, Phone, Video, MoreVertical, Smile, Paperclip, Mic, Send, Check, CheckCheck, Image, Camera, File, MapPin, MessageSquare } from 'lucide-react';
 import { Chat, Message } from '../types/Message';
 import ChatOptionsMenu from './ChatOptionsMenu';
 import ContactInfoDialog from './ContactInfoDialog';
 import MediaGalleryDialog from './MediaGalleryDialog';
 import MessageContextMenu from './MessageContextMenu';
 import LocationShare from './LocationShare';
+import VoiceRecorder from './VoiceRecorder';
+import VoiceMessage from './VoiceMessage';
+import MessageReactions from './MessageReactions';
+import TypingIndicator from './TypingIndicator';
+import ThreadView from './ThreadView';
 import { getSurname } from '../utils/nameUtils';
 
 interface EnhancedChatWindowProps {
@@ -26,9 +31,13 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
   const [showMediaGallery, setShowMediaGallery] = useState(false);
   const [showAttachMenu, setShowAttachMenu] = useState(false);
   const [showLocationShare, setShowLocationShare] = useState(false);
+  const [showVoiceRecorder, setShowVoiceRecorder] = useState(false);
+  const [showThreadView, setShowThreadView] = useState(false);
+  const [selectedThreadMessage, setSelectedThreadMessage] = useState<Message | null>(null);
   const [editingMessage, setEditingMessage] = useState<number | null>(null);
   const [editText, setEditText] = useState('');
   const [replyingTo, setReplyingTo] = useState<Message | null>(null);
+  const [isTyping, setIsTyping] = useState(false);
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 1,
@@ -82,6 +91,24 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
     scrollToBottom();
   }, [messages]);
 
+  // Simulate typing indicator
+  useEffect(() => {
+    let typingTimeout: NodeJS.Timeout;
+    
+    if (inputText) {
+      setIsTyping(true);
+      typingTimeout = setTimeout(() => {
+        setIsTyping(false);
+      }, 1000);
+    } else {
+      setIsTyping(false);
+    }
+
+    return () => {
+      if (typingTimeout) clearTimeout(typingTimeout);
+    };
+  }, [inputText]);
+
   const handleSendMessage = () => {
     if (inputText.trim()) {
       const newMessage: Message = {
@@ -98,7 +125,7 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
       setInputText('');
       setReplyingTo(null);
       
-      // Simulate delivery
+      // Simulate delivery and read receipts
       setTimeout(() => {
         setMessages(prev => 
           prev.map(msg => 
@@ -106,7 +133,84 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
           )
         );
       }, 1000);
+
+      setTimeout(() => {
+        setMessages(prev => 
+          prev.map(msg => 
+            msg.id === newMessage.id ? { ...msg, status: 'read' } : msg
+          )
+        );
+      }, 2000);
     }
+  };
+
+  const handleSendVoiceMessage = (audioBlob: Blob, duration: number) => {
+    const audioUrl = URL.createObjectURL(audioBlob);
+    const newMessage: Message = {
+      id: Date.now(),
+      text: 'Voice message',
+      time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+      sender: 'me',
+      senderName: 'You',
+      status: 'sent',
+      messageType: 'voice',
+      voiceData: {
+        duration,
+        waveform: Array.from({ length: 20 }, () => Math.random()),
+        isPlaying: false
+      },
+      mediaUrl: audioUrl
+    };
+    
+    setMessages(prev => [...prev, newMessage]);
+    setShowVoiceRecorder(false);
+    setShowAttachMenu(false);
+    
+    // Simulate delivery
+    setTimeout(() => {
+      setMessages(prev => 
+        prev.map(msg => 
+          msg.id === newMessage.id ? { ...msg, status: 'delivered' } : msg
+        )
+      );
+    }, 1000);
+  };
+
+  const handleReactToMessage = (messageId: number, reaction: any) => {
+    setMessages(prev => prev.map(msg => {
+      if (msg.id === messageId) {
+        const reactions = { ...msg.reactions };
+        reactions[reaction] = (reactions[reaction] || 0) + 1;
+        return { ...msg, reactions };
+      }
+      return msg;
+    }));
+  };
+
+  const handleOpenThread = (message: Message) => {
+    setSelectedThreadMessage(message);
+    setShowThreadView(true);
+  };
+
+  const handleSendThreadReply = (text: string) => {
+    if (selectedThreadMessage) {
+      const newReply: Message = {
+        id: Date.now(),
+        text,
+        time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false }),
+        sender: 'me',
+        senderName: 'You',
+        status: 'sent',
+        threadId: selectedThreadMessage.id.toString(),
+        replyTo: selectedThreadMessage.id
+      };
+      
+      setMessages(prev => [...prev, newReply]);
+    }
+  };
+
+  const getThreadMessages = (parentId: number) => {
+    return messages.filter(msg => msg.threadId === parentId.toString());
   };
 
   const handleCall = () => {
@@ -206,17 +310,6 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
     navigator.clipboard.writeText(text);
   };
 
-  const handleReactToMessage = (messageId: number, reaction: any) => {
-    setMessages(prev => prev.map(msg => {
-      if (msg.id === messageId) {
-        const reactions = { ...msg.reactions };
-        reactions[reaction] = (reactions[reaction] || 0) + 1;
-        return { ...msg, reactions };
-      }
-      return msg;
-    }));
-  };
-
   const handleBumpMessage = (messageId: number) => {
     const messageToMove = messages.find(msg => msg.id === messageId);
     if (messageToMove) {
@@ -277,11 +370,24 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
 
   const surname = getSurname(chat.name);
 
+  if (showThreadView && selectedThreadMessage) {
+    return (
+      <ThreadView
+        parentMessage={selectedThreadMessage}
+        threadMessages={getThreadMessages(selectedThreadMessage.id)}
+        onBack={() => setShowThreadView(false)}
+        onSendReply={handleSendThreadReply}
+        onReact={handleReactToMessage}
+      />
+    );
+  }
+
   return (
     <>
       <div className="h-full flex flex-col bg-white">
         {/* Header */}
         <div className="bg-gradient-to-r from-purple-500 via-blue-500 to-indigo-600 text-white p-4 flex items-center justify-between shadow-lg">
+          {/* ... keep existing code (header content) */}
           <div className="flex items-center space-x-3 flex-1 min-w-0">
             <button 
               onClick={onBack}
@@ -364,6 +470,7 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
           {messages.map((message, index) => {
             const isOwnMessage = message.sender === 'me';
             const showAvatar = !isOwnMessage && (index === 0 || messages[index - 1].sender !== message.sender);
+            const threadCount = getThreadMessages(message.id).length;
             
             return (
               <div
@@ -441,20 +548,32 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
                             : 'bg-white border border-gray-200 text-gray-900 rounded-bl-sm'
                         } ${message.deleted ? 'opacity-60 italic' : ''} shadow-sm hover:shadow-md`}
                       >
-                        {/* Location message display */}
-                        {message.messageType === 'location' && message.location && (
-                          <div className="mb-2">
-                            <div className="bg-white/20 rounded-lg p-2 flex items-center space-x-2">
-                              <MapPin className="w-4 h-4" />
-                              <div>
-                                <p className="text-xs font-medium">Live Location</p>
-                                <p className="text-xs opacity-75">{message.location.address}</p>
+                        {/* Voice Message Display */}
+                        {message.messageType === 'voice' && message.voiceData ? (
+                          <VoiceMessage 
+                            duration={message.voiceData.duration}
+                            audioUrl={message.mediaUrl}
+                            waveform={message.voiceData.waveform}
+                            isOwnMessage={isOwnMessage}
+                          />
+                        ) : (
+                          <>
+                            {/* Location message display */}
+                            {message.messageType === 'location' && message.location && (
+                              <div className="mb-2">
+                                <div className="bg-white/20 rounded-lg p-2 flex items-center space-x-2">
+                                  <MapPin className="w-4 h-4" />
+                                  <div>
+                                    <p className="text-xs font-medium">Live Location</p>
+                                    <p className="text-xs opacity-75">{message.location.address}</p>
+                                  </div>
+                                </div>
                               </div>
-                            </div>
-                          </div>
-                        )}
+                            )}
 
-                        <p className="text-sm leading-relaxed">{message.text}</p>
+                            <p className="text-sm leading-relaxed">{message.text}</p>
+                          </>
+                        )}
                         
                         <div className={`flex items-center justify-between mt-2 ${
                           isOwnMessage ? 'text-white/80' : 'text-gray-500'
@@ -480,16 +599,26 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
                           </div>
                         </div>
 
-                        {/* Reactions */}
-                        {message.reactions && Object.keys(message.reactions).length > 0 && (
-                          <div className="flex space-x-1 mt-2">
-                            {Object.entries(message.reactions).map(([reaction, count]) => (
-                              <div key={reaction} className="bg-white/20 rounded-full px-2 py-1 text-xs flex items-center space-x-1">
-                                <span>{reaction === 'heart' ? '❤️' : reaction === 'thumbsUp' ? '👍' : reaction === 'laugh' ? '😂' : '😠'}</span>
-                                <span>{count}</span>
-                              </div>
-                            ))}
-                          </div>
+                        {/* Message Reactions */}
+                        <MessageReactions 
+                          reactions={message.reactions}
+                          onReact={(reaction) => handleReactToMessage(message.id, reaction)}
+                          isOwnMessage={isOwnMessage}
+                        />
+
+                        {/* Thread Button */}
+                        {threadCount > 0 && (
+                          <button
+                            onClick={() => handleOpenThread(message)}
+                            className={`mt-2 flex items-center space-x-1 text-xs px-2 py-1 rounded-full transition-colors ${
+                              isOwnMessage 
+                                ? 'bg-white/20 text-white hover:bg-white/30' 
+                                : 'bg-blue-100 text-blue-600 hover:bg-blue-200'
+                            }`}
+                          >
+                            <MessageSquare className="w-3 h-3" />
+                            <span>{threadCount} {threadCount === 1 ? 'reply' : 'replies'}</span>
+                          </button>
                         )}
                       </div>
                     </MessageContextMenu>
@@ -499,8 +628,27 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
             );
           })}
           
+          {/* Typing Indicator */}
+          {chat.isTyping && (
+            <TypingIndicator 
+              userName={chat.name}
+              isGroup={chat.isGroup}
+              typingUsers={chat.typingUsers}
+            />
+          )}
+          
           <div ref={messagesEndRef} />
         </div>
+
+        {/* Voice Recorder */}
+        {showVoiceRecorder && (
+          <div className="p-4 bg-gray-50 border-t">
+            <VoiceRecorder
+              onSend={handleSendVoiceMessage}
+              onCancel={() => setShowVoiceRecorder(false)}
+            />
+          </div>
+        )}
 
         {/* Input Area */}
         <div className="p-4 bg-white border-t border-gray-100">
@@ -536,6 +684,13 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
                   >
                     <MapPin className="w-5 h-5" />
                   </button>
+                  <button 
+                    onClick={() => setShowVoiceRecorder(true)}
+                    className="p-3 bg-purple-100 text-purple-600 rounded-xl hover:bg-purple-200 transition-colors touch-manipulation"
+                    title="Voice Message"
+                  >
+                    <Mic className="w-5 h-5" />
+                  </button>
                 </div>
               )}
             </div>
@@ -562,7 +717,10 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
                 <Send className="w-5 h-5" />
               </button>
             ) : (
-              <button className="p-3 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors touch-manipulation active:scale-95">
+              <button 
+                onClick={() => setShowVoiceRecorder(true)}
+                className="p-3 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded-full transition-colors touch-manipulation active:scale-95"
+              >
                 <Mic className="w-5 h-5" />
               </button>
             )}
@@ -570,6 +728,7 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
         </div>
       </div>
 
+      {/* ... keep existing code (dialogs) */}
       <ContactInfoDialog
         isOpen={showContactInfo}
         onClose={() => setShowContactInfo(false)}

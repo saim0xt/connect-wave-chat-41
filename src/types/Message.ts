@@ -1,3 +1,4 @@
+
 export interface MessageReactions {
   heart?: number;
   thumbsUp?: number;
@@ -57,6 +58,12 @@ export interface Message {
   };
   threadId?: string; // For threaded messages
   threadCount?: number; // Number of replies in thread
+  // Voice message properties
+  voiceData?: {
+    duration: number;
+    waveform?: number[];
+    isPlaying?: boolean;
+  };
 }
 
 export interface Chat {
