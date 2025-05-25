@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MoreVertical, Settings, UserCheck, VolumeX, Trash2, AlertTriangle, Ban, Search, Star, Archive, Pin, Download, Volume2, Bell, BellOff, Image, FileText, Share, Clock, Bot, MessageSquare } from 'lucide-react';
+import { MoreVertical, Settings, UserCheck, VolumeX, Trash2, AlertTriangle, Ban, Search, Star, Archive, Pin, Download, Volume2, Bell, BellOff, Image, FileText, Share, Clock, Bot, MessageSquare, BarChart3, Folder, Reply } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -22,6 +22,9 @@ import ChatSettingsDialog from './ChatSettingsDialog';
 import ScheduleSendScreen from './ai/ScheduleSendScreen';
 import AutoReplyScreen from './ai/AutoReplyScreen';
 import SummarizeChatScreen from './ai/SummarizeChatScreen';
+import ThreadView from './ThreadView';
+import PollCreator from './PollCreator';
+import GroupFilesDialog from './GroupFilesDialog';
 
 interface ChatOptionsMenuProps {
   chat: Chat;
@@ -58,6 +61,9 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
   const [showScheduleSend, setShowScheduleSend] = useState(false);
   const [showAutoReply, setShowAutoReply] = useState(false);
   const [showSummarizeChat, setShowSummarizeChat] = useState(false);
+  const [showThreadView, setShowThreadView] = useState(false);
+  const [showPollCreator, setShowPollCreator] = useState(false);
+  const [showGroupFiles, setShowGroupFiles] = useState(false);
   const [isPinned, setIsPinned] = useState(chat.pinned || false);
   const [isMuted, setIsMuted] = useState(chat.muted || false);
 
@@ -155,6 +161,20 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
     // Update chat settings in your state management system
   };
 
+  const handleCreatePoll = (poll: any) => {
+    console.log('Poll created:', poll);
+    // Integrate with your message system
+  };
+
+  const sampleMessage = {
+    id: 1,
+    text: "Let's discuss the new project timeline and deliverables.",
+    sender: 'other' as const,
+    senderName: chat.name,
+    time: '2:15 PM',
+    status: 'read' as const
+  };
+
   return (
     <>
       <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
@@ -186,6 +206,55 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
           </DropdownMenuLabel>
           
           <DropdownMenuSeparator />
+          
+          {/* Group-specific features */}
+          {chat.isGroup && (
+            <>
+              <DropdownMenuItem 
+                onClick={() => {
+                  setShowThreadView(true);
+                  setIsOpen(false);
+                }}
+                className="flex items-center space-x-3 px-4 py-3 hover:bg-blue-50 transition-colors cursor-pointer"
+              >
+                <Reply className="w-5 h-5 text-blue-600" />
+                <div>
+                  <span className="font-medium">View Threads</span>
+                  <p className="text-xs text-gray-500">See threaded conversations</p>
+                </div>
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem 
+                onClick={() => {
+                  setShowPollCreator(true);
+                  setIsOpen(false);
+                }}
+                className="flex items-center space-x-3 px-4 py-3 hover:bg-green-50 transition-colors cursor-pointer"
+              >
+                <BarChart3 className="w-5 h-5 text-green-600" />
+                <div>
+                  <span className="font-medium">Create Poll</span>
+                  <p className="text-xs text-gray-500">Get group opinions quickly</p>
+                </div>
+              </DropdownMenuItem>
+              
+              <DropdownMenuItem 
+                onClick={() => {
+                  setShowGroupFiles(true);
+                  setIsOpen(false);
+                }}
+                className="flex items-center space-x-3 px-4 py-3 hover:bg-orange-50 transition-colors cursor-pointer"
+              >
+                <Folder className="w-5 h-5 text-orange-600" />
+                <div>
+                  <span className="font-medium">Group Files</span>
+                  <p className="text-xs text-gray-500">Browse shared content</p>
+                </div>
+              </DropdownMenuItem>
+              
+              <DropdownMenuSeparator />
+            </>
+          )}
           
           {/* AI Features Section */}
           <DropdownMenuItem 
@@ -565,6 +634,26 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* New Feature Dialogs */}
+      <ThreadView
+        isOpen={showThreadView}
+        onClose={() => setShowThreadView(false)}
+        originalMessage={sampleMessage}
+        chatName={chat.name}
+      />
+
+      <PollCreator
+        isOpen={showPollCreator}
+        onClose={() => setShowPollCreator(false)}
+        onCreatePoll={handleCreatePoll}
+      />
+
+      <GroupFilesDialog
+        isOpen={showGroupFiles}
+        onClose={() => setShowGroupFiles(false)}
+        groupName={chat.name}
+      />
     </>
   );
 };

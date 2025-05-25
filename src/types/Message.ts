@@ -1,4 +1,3 @@
-
 export interface MessageReactions {
   heart?: number;
   thumbsUp?: number;
@@ -24,7 +23,7 @@ export interface Message {
   replyTo?: number;
   forwarded?: boolean;
   forwardedFrom?: string;
-  messageType?: 'text' | 'image' | 'video' | 'audio' | 'document' | 'location' | 'contact' | 'voice' | 'gif' | 'sticker';
+  messageType?: 'text' | 'image' | 'video' | 'audio' | 'document' | 'location' | 'contact' | 'voice' | 'gif' | 'sticker' | 'poll' | 'thread';
   mediaUrl?: string;
   fileName?: string;
   fileSize?: string;
@@ -43,6 +42,7 @@ export interface Message {
   disappearAfter?: number; // minutes
   mentions?: string[];
   poll?: {
+    id: string;
     question: string;
     options: Array<{
       id: string;
@@ -52,7 +52,11 @@ export interface Message {
     }>;
     multipleChoice: boolean;
     expiresAt?: string;
+    createdBy: string;
+    totalVotes: number;
   };
+  threadId?: string; // For threaded messages
+  threadCount?: number; // Number of replies in thread
 }
 
 export interface Chat {
