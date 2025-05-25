@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import { Search, Camera, Edit, Pin, Archive, MoreVertical, Users, MessageCircle, Video, Phone, Plus, User } from 'lucide-react';
 import { Chat } from '../types/Message';
+import ChatContextMenu from './ChatContextMenu';
+import CompactBottomSheet from './CompactBottomSheet';
+import CompactNewChat from './CompactNewChat';
+import CompactProfile from './CompactProfile';
+import CompactMoreActions from './CompactMoreActions';
+
 interface ChatListProps {
   onSelectChat: (chat: Chat) => void;
   onNewChat?: () => void;
@@ -8,6 +14,7 @@ interface ChatListProps {
   onNewChatActions?: () => void;
   onChatLongPress?: (chat: Chat) => void;
 }
+
 const ChatList: React.FC<ChatListProps> = ({
   onSelectChat,
   onNewChat,
@@ -17,6 +24,10 @@ const ChatList: React.FC<ChatListProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState('all');
+  const [showNewChatSheet, setShowNewChatSheet] = useState(false);
+  const [showProfileSheet, setShowProfileSheet] = useState(false);
+  const [showActionsSheet, setShowActionsSheet] = useState(false);
+
   const chats: Chat[] = [{
     id: 1,
     name: 'Sarah Wilson',
@@ -111,6 +122,7 @@ const ChatList: React.FC<ChatListProps> = ({
     participants: ['Jake', 'Ryan', 'Sam', 'You'],
     description: 'Weekly gaming sessions'
   }];
+
   const filteredChats = chats.filter(chat => {
     const matchesSearch = chat.name.toLowerCase().includes(searchQuery.toLowerCase()) || chat.lastMessage.toLowerCase().includes(searchQuery.toLowerCase());
     if (activeFilter === 'groups') return matchesSearch && chat.isGroup;
@@ -118,173 +130,222 @@ const ChatList: React.FC<ChatListProps> = ({
     if (activeFilter === 'personal') return matchesSearch && !chat.isGroup;
     return matchesSearch;
   });
+
   const pinnedChats = filteredChats.filter(chat => chat.pinned);
   const regularChats = filteredChats.filter(chat => !chat.pinned);
+
   const getTotalUnread = () => {
     return chats.reduce((total, chat) => total + chat.unread, 0);
   };
+
   const handleChatSelect = (chat: Chat) => {
     onSelectChat(chat);
   };
-  const handleChatContextMenu = (chat: Chat, e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    onChatLongPress?.(chat);
+
+  const handleChatAction = (action: string, chat: Chat) => {
+    console.log(`Chat action: ${action} for`, chat.name);
+    // TODO: Implement specific actions
   };
-  const renderChat = (chat: Chat) => <div key={chat.id} onClick={() => handleChatSelect(chat)} onContextMenu={e => handleChatContextMenu(chat, e)} onTouchStart={() => {
-    // Handle long press on mobile
-    let pressTimer = setTimeout(() => {
-      onChatLongPress?.(chat);
-    }, 500);
-    const handleTouchEnd = () => {
-      clearTimeout(pressTimer);
-      document.removeEventListener('touchend', handleTouchEnd);
-    };
-    document.addEventListener('touchend', handleTouchEnd);
-  }} className="flex items-center space-x-3 p-4 hover:bg-gradient-to-r hover:from-purple-50 hover:to-blue-50 cursor-pointer transition-all duration-200 border-b border-gray-100 group">
-      <div className="relative flex-shrink-0">
-        <div className="w-12 h-12 bg-gradient-to-r from-purple-400 via-blue-400 to-indigo-500 rounded-full flex items-center justify-center shadow-lg">
-          <span className="text-white font-bold text-sm">
-            {chat.name.split(' ').map(n => n[0]).join('').substring(0, 2)}
-          </span>
-        </div>
-        {chat.online && !chat.isGroup && <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>}
-        {chat.isGroup && <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-yellow-500 rounded-full flex items-center justify-center border-2 border-white">
-            <Users className="w-2 h-2 text-white" />
-          </div>}
-        {chat.muted && <div className="absolute -top-1 -right-1 w-4 h-4 bg-gray-500 rounded-full flex items-center justify-center border-2 border-white">
-            <span className="text-white text-xs">🔇</span>
-          </div>}
-      </div>
-      
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between mb-1">
-          <div className="flex items-center space-x-2 min-w-0">
-            <h3 className="font-bold text-gray-900 truncate text-sm">{chat.name}</h3>
-            {chat.pinned && <Pin className="w-3 h-3 text-purple-500 flex-shrink-0" />}
-          </div>
-          <span className="text-xs text-gray-500 font-medium flex-shrink-0">{chat.time}</span>
-        </div>
-        <p className="text-sm text-gray-600 truncate font-medium">{chat.lastMessage}</p>
-        {chat.isGroup && chat.description && <p className="text-xs text-gray-400 truncate">{chat.description}</p>}
-      </div>
-      
-      <div className="flex flex-col items-end space-y-1 flex-shrink-0">
-        {chat.unread > 0 && <div className={`min-w-5 h-5 ${chat.muted ? 'bg-gray-400' : 'bg-gradient-to-r from-purple-500 to-blue-500'} rounded-full flex items-center justify-center px-1`}>
-            <span className="text-xs text-white font-bold">
-              {chat.unread > 99 ? '99+' : chat.unread}
+
+  const handleNewChatSelect = (chat: Chat) => {
+    setShowNewChatSheet(false);
+    onSelectChat(chat);
+  };
+
+  const renderChat = (chat: Chat) => (
+    <ChatContextMenu key={chat.id} chat={chat} onAction={handleChatAction}>
+      <div 
+        onClick={() => handleChatSelect(chat)}
+        className="flex items-center space-x-3 p-4 hover:bg-gradient-to-r hover:from-purple-50 hover:to-blue-50 cursor-pointer transition-all duration-200 border-b border-gray-100 group"
+      >
+        <div className="relative flex-shrink-0">
+          <div className="w-12 h-12 bg-gradient-to-r from-purple-400 via-blue-400 to-indigo-500 rounded-full flex items-center justify-center shadow-lg">
+            <span className="text-white font-bold text-sm">
+              {chat.name.split(' ').map(n => n[0]).join('').substring(0, 2)}
             </span>
-          </div>}
-      </div>
-    </div>;
-  return <div className="h-full flex flex-col bg-white overflow-hidden">
-      {/* Header */}
-      <div className="p-4 border-b bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-50 flex-shrink-0">
-        <div className="flex items-center justify-between mb-4">
-          <div>
-            <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
-              Chats
-            </h1>
-            <p className="text-sm text-gray-600 font-medium">
-              {getTotalUnread()} unread • {chats.length} chats
-            </p>
           </div>
-          <div className="flex items-center space-x-2">
-            <button onClick={onNewChat} className="p-2 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-xl hover:shadow-lg transition-all duration-200" title="New Chat">
-              <Edit className="w-5 h-5" />
-            </button>
-            <button onClick={onContactProfile} className="p-2 bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-xl hover:shadow-lg transition-all duration-200" title="Profile">
-              <User className="w-5 h-5" />
-            </button>
-            <button onClick={onNewChatActions} className="p-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl hover:shadow-lg transition-all duration-200" title="More Actions">
-              <Plus className="w-5 h-5" />
-            </button>
-          </div>
+          {chat.online && !chat.isGroup && <div className="absolute -bottom-1 -right-1 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></div>}
+          {chat.isGroup && <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-yellow-500 rounded-full flex items-center justify-center border-2 border-white">
+              <Users className="w-2 h-2 text-white" />
+            </div>}
+          {chat.muted && <div className="absolute -top-1 -right-1 w-4 h-4 bg-gray-500 rounded-full flex items-center justify-center border-2 border-white">
+              <span className="text-white text-xs">🔇</span>
+            </div>}
         </div>
-
-        {/* Search Bar */}
-        <div className="relative mb-4">
-          <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
-          <input type="text" placeholder="Search chats..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="w-full pl-10 pr-4 py-3 bg-white rounded-xl border-none focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all shadow-sm text-sm" />
-        </div>
-
-        {/* Filter Tabs */}
-        <div className="flex space-x-1 bg-white rounded-xl p-1 shadow-sm">
-          {[{
-          id: 'all',
-          label: 'All'
-        }, {
-          id: 'personal',
-          label: 'Personal'
-        }, {
-          id: 'groups',
-          label: 'Groups'
-        }, {
-          id: 'unread',
-          label: 'Unread'
-        }].map(({
-          id,
-          label
-        }) => <button key={id} onClick={() => setActiveFilter(id)} className={`flex-1 px-3 py-2 rounded-lg text-xs font-bold transition-all duration-200 ${activeFilter === id ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg' : 'text-gray-600 hover:bg-gray-100'}`}>
-              {label}
-            </button>)}
-        </div>
-      </div>
-
-      {/* Status Bar */}
-      <div className="px-4 py-3 border-b bg-gradient-to-r from-green-50 to-blue-50 flex-shrink-0">
-        <div className="flex items-center space-x-3 cursor-pointer hover:bg-white/50 rounded-xl p-2 transition-all">
-          <div className="w-10 h-10 bg-gradient-to-r from-green-400 to-blue-500 rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
-            <Camera className="w-5 h-5 text-white" />
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="font-bold text-gray-800 text-sm">My Status</p>
-            <p className="text-xs text-gray-500">Tap to add status update</p>
-          </div>
-          <div className="flex items-center space-x-1 flex-shrink-0">
-            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-            <span className="text-xs text-gray-600 font-medium">Active</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Chat List - Scrollable */}
-      <div className="flex-1 overflow-y-auto">
-        {pinnedChats.length > 0 && <div>
-            <div className="px-4 py-2 bg-gradient-to-r from-purple-50 to-blue-50 border-b">
-              <div className="flex items-center space-x-2">
-                <Pin className="w-3 h-3 text-purple-500" />
-                <h3 className="text-xs font-bold text-gray-700">Pinned</h3>
-                <span className="text-xs bg-purple-100 text-purple-600 px-2 py-0.5 rounded-full font-bold">
-                  {pinnedChats.length}
-                </span>
-              </div>
-            </div>
-            {pinnedChats.map(renderChat)}
-          </div>}
         
-        {regularChats.length > 0 && <div>
-            {pinnedChats.length > 0 && <div className="px-4 py-2 bg-gradient-to-r from-gray-50 to-blue-50 border-b">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center justify-between mb-1">
+            <div className="flex items-center space-x-2 min-w-0">
+              <h3 className="font-bold text-gray-900 truncate text-sm">{chat.name}</h3>
+              {chat.pinned && <Pin className="w-3 h-3 text-purple-500 flex-shrink-0" />}
+            </div>
+            <span className="text-xs text-gray-500 font-medium flex-shrink-0">{chat.time}</span>
+          </div>
+          <p className="text-sm text-gray-600 truncate font-medium">{chat.lastMessage}</p>
+          {chat.isGroup && chat.description && <p className="text-xs text-gray-400 truncate">{chat.description}</p>}
+        </div>
+        
+        <div className="flex flex-col items-end space-y-1 flex-shrink-0">
+          {chat.unread > 0 && <div className={`min-w-5 h-5 ${chat.muted ? 'bg-gray-400' : 'bg-gradient-to-r from-purple-500 to-blue-500'} rounded-full flex items-center justify-center px-1`}>
+              <span className="text-xs text-white font-bold">
+                {chat.unread > 99 ? '99+' : chat.unread}
+              </span>
+            </div>}
+        </div>
+      </div>
+    </ChatContextMenu>
+  );
+
+  return (
+    <>
+      <div className="h-full flex flex-col bg-white overflow-hidden">
+        {/* Header */}
+        <div className="p-4 border-b bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-50 flex-shrink-0">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
+                Chats
+              </h1>
+              <p className="text-sm text-gray-600 font-medium">
+                {getTotalUnread()} unread • {chats.length} chats
+              </p>
+            </div>
+            <div className="flex items-center space-x-2">
+              <button 
+                onClick={() => setShowNewChatSheet(true)} 
+                className="p-2 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-xl hover:shadow-lg transition-all duration-200" 
+                title="New Chat"
+              >
+                <Edit className="w-5 h-5" />
+              </button>
+              <button 
+                onClick={() => setShowProfileSheet(true)} 
+                className="p-2 bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-xl hover:shadow-lg transition-all duration-200" 
+                title="Profile"
+              >
+                <User className="w-5 h-5" />
+              </button>
+              <button 
+                onClick={() => setShowActionsSheet(true)} 
+                className="p-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl hover:shadow-lg transition-all duration-200" 
+                title="More Actions"
+              >
+                <Plus className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Search Bar */}
+          <div className="relative mb-4">
+            <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
+            <input type="text" placeholder="Search chats..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="w-full pl-10 pr-4 py-3 bg-white rounded-xl border-none focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all shadow-sm text-sm" />
+          </div>
+
+          {/* Filter Tabs */}
+          <div className="flex space-x-1 bg-white rounded-xl p-1 shadow-sm">
+            {[{
+            id: 'all',
+            label: 'All'
+          }, {
+            id: 'personal',
+            label: 'Personal'
+          }, {
+            id: 'groups',
+            label: 'Groups'
+          }, {
+            id: 'unread',
+            label: 'Unread'
+          }].map(({
+            id,
+            label
+          }) => <button key={id} onClick={() => setActiveFilter(id)} className={`flex-1 px-3 py-2 rounded-lg text-xs font-bold transition-all duration-200 ${activeFilter === id ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg' : 'text-gray-600 hover:bg-gray-100'}`}>
+                {label}
+              </button>)}
+          </div>
+        </div>
+
+        {/* Status Bar */}
+        <div className="px-4 py-3 border-b bg-gradient-to-r from-green-50 to-blue-50 flex-shrink-0">
+          <div className="flex items-center space-x-3 cursor-pointer hover:bg-white/50 rounded-xl p-2 transition-all">
+            <div className="w-10 h-10 bg-gradient-to-r from-green-400 to-blue-500 rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
+              <Camera className="w-5 h-5 text-white" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <p className="font-bold text-gray-800 text-sm">My Status</p>
+              <p className="text-xs text-gray-500">Tap to add status update</p>
+            </div>
+            <div className="flex items-center space-x-1 flex-shrink-0">
+              <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+              <span className="text-xs text-gray-600 font-medium">Active</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Chat List - Scrollable */}
+        <div className="flex-1 overflow-y-auto">
+          {pinnedChats.length > 0 && <div>
+              <div className="px-4 py-2 bg-gradient-to-r from-purple-50 to-blue-50 border-b">
                 <div className="flex items-center space-x-2">
-                  <MessageCircle className="w-3 h-3 text-gray-500" />
-                  <h3 className="text-xs font-bold text-gray-700">All Chats</h3>
-                  <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full font-bold">
-                    {regularChats.length}
+                  <Pin className="w-3 h-3 text-purple-500" />
+                  <h3 className="text-xs font-bold text-gray-700">Pinned</h3>
+                  <span className="text-xs bg-purple-100 text-purple-600 px-2 py-0.5 rounded-full font-bold">
+                    {pinnedChats.length}
                   </span>
                 </div>
-              </div>}
-            {regularChats.map(renderChat)}
-          </div>}
+              </div>
+              {pinnedChats.map(renderChat)}
+            </div>}
+          
+          {regularChats.length > 0 && <div>
+              {pinnedChats.length > 0 && <div className="px-4 py-2 bg-gradient-to-r from-gray-50 to-blue-50 border-b">
+                  <div className="flex items-center space-x-2">
+                    <MessageCircle className="w-3 h-3 text-gray-500" />
+                    <h3 className="text-xs font-bold text-gray-700">All Chats</h3>
+                    <span className="text-xs bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full font-bold">
+                      {regularChats.length}
+                    </span>
+                  </div>
+                </div>}
+              {regularChats.map(renderChat)}
+            </div>}
 
-        {filteredChats.length === 0 && <div className="flex flex-col items-center justify-center h-64 text-gray-500">
-            <MessageCircle className="w-12 h-12 mb-4 opacity-50" />
-            <p className="text-lg font-bold">No chats found</p>
-            <p className="text-sm">Try adjusting your search or filters</p>
-          </div>}
+          {filteredChats.length === 0 && <div className="flex flex-col items-center justify-center h-64 text-gray-500">
+              <MessageCircle className="w-12 h-12 mb-4 opacity-50" />
+              <p className="text-lg font-bold">No chats found</p>
+              <p className="text-sm">Try adjusting your search or filters</p>
+            </div>}
+        </div>
       </div>
 
-      {/* Floating Action Button */}
-      
-    </div>;
+      {/* Compact Bottom Sheets */}
+      <CompactBottomSheet
+        isOpen={showNewChatSheet}
+        onClose={() => setShowNewChatSheet(false)}
+        title="New Chat"
+        height="lg"
+      >
+        <CompactNewChat onSelectChat={handleNewChatSelect} />
+      </CompactBottomSheet>
+
+      <CompactBottomSheet
+        isOpen={showProfileSheet}
+        onClose={() => setShowProfileSheet(false)}
+        title="Profile"
+        height="md"
+      >
+        <CompactProfile />
+      </CompactBottomSheet>
+
+      <CompactBottomSheet
+        isOpen={showActionsSheet}
+        onClose={() => setShowActionsSheet(false)}
+        title="More Actions"
+        height="lg"
+      >
+        <CompactMoreActions />
+      </CompactBottomSheet>
+    </>
+  );
 };
+
 export default ChatList;

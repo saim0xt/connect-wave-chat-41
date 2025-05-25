@@ -8,10 +8,6 @@ import SettingsPanel from '../components/SettingsPanel';
 import EnhancedStatusPanel from '../components/EnhancedStatusPanel';
 import CallsPanel from '../components/CallsPanel';
 import CallingInterface from '../components/CallingInterface';
-import NewChatDialog from '../components/NewChatDialog';
-import ContactProfileDialog from '../components/ContactProfileDialog';
-import NewChatActionSheet from '../components/NewChatActionSheet';
-import ChatOptionsSheet from '../components/ChatOptionsSheet';
 import { MessageSquare, Users, Settings, Phone, Camera, Zap } from 'lucide-react';
 import { Chat } from '../types/Message';
 import { useCallContext } from '../App';
@@ -19,11 +15,6 @@ import { useCallContext } from '../App';
 const Index = () => {
   const [activeView, setActiveView] = useState('chats');
   const [selectedChat, setSelectedChat] = useState<Chat | null>(null);
-  const [showNewChatDialog, setShowNewChatDialog] = useState(false);
-  const [showContactProfile, setShowContactProfile] = useState(false);
-  const [showNewChatActionSheet, setShowNewChatActionSheet] = useState(false);
-  const [showChatOptionsSheet, setShowChatOptionsSheet] = useState(false);
-  const [selectedChatForOptions, setSelectedChatForOptions] = useState<Chat | null>(null);
   const [currentCall, setCurrentCall] = useState<{
     contact: { name: string; avatar?: string };
     isVideo: boolean;
@@ -53,29 +44,6 @@ const Index = () => {
     handleEndCall();
   };
 
-  const handleNewChat = () => {
-    setShowNewChatDialog(true);
-  };
-
-  const handleContactProfile = () => {
-    setShowContactProfile(true);
-  };
-
-  const handleNewChatActions = () => {
-    setShowNewChatActionSheet(true);
-  };
-
-  const handleChatLongPress = (chat: Chat) => {
-    setSelectedChatForOptions(chat);
-    setShowChatOptionsSheet(true);
-  };
-
-  const handleChatAction = (action: string, chat: Chat) => {
-    console.log(`Chat action: ${action} for`, chat.name);
-    setShowChatOptionsSheet(false);
-    // TODO: Implement specific actions
-  };
-
   // If in call, show calling interface
   if (isInCall && currentCall) {
     return (
@@ -103,13 +71,7 @@ const Index = () => {
             onVideoCall={(contact) => handleStartCall(contact, true)}
           />
         ) : (
-          <ChatList 
-            onSelectChat={setSelectedChat} 
-            onNewChat={handleNewChat}
-            onContactProfile={handleContactProfile}
-            onNewChatActions={handleNewChatActions}
-            onChatLongPress={handleChatLongPress}
-          />
+          <ChatList onSelectChat={setSelectedChat} />
         );
       case 'status':
         return <EnhancedStatusPanel />;
@@ -229,35 +191,6 @@ const Index = () => {
             ))}
           </div>
         </div>
-      )}
-
-      {/* Dialogs and Sheets */}
-      <NewChatDialog
-        isOpen={showNewChatDialog}
-        onClose={() => setShowNewChatDialog(false)}
-        onSelectChat={(chat) => {
-          setSelectedChat(chat);
-          setShowNewChatDialog(false);
-        }}
-      />
-
-      <ContactProfileDialog
-        isOpen={showContactProfile}
-        onClose={() => setShowContactProfile(false)}
-      />
-
-      <NewChatActionSheet
-        isOpen={showNewChatActionSheet}
-        onClose={() => setShowNewChatActionSheet(false)}
-      />
-
-      {selectedChatForOptions && (
-        <ChatOptionsSheet
-          isOpen={showChatOptionsSheet}
-          onClose={() => setShowChatOptionsSheet(false)}
-          chat={selectedChatForOptions}
-          onAction={handleChatAction}
-        />
       )}
     </div>
   );
