@@ -7,6 +7,8 @@ import SettingsPanel from '../components/SettingsPanel';
 import EnhancedStatusPanel from '../components/EnhancedStatusPanel';
 import EnhancedCallsPanel from '../components/EnhancedCallsPanel';
 import CallingInterface from '../components/CallingInterface';
+import AIFeaturesHub from '../components/ai/AIFeaturesHub';
+import ContextAwareReplies from '../components/ai/ContextAwareReplies';
 import { MessageSquare, Users, Settings, Phone, Camera, Zap } from 'lucide-react';
 import { Chat } from '../types/Message';
 import { useCallContext } from '../App';
@@ -78,12 +80,22 @@ const Index = () => {
     switch (activeView) {
       case 'chats':
         return selectedChat ? (
-          <EnhancedChatWindow 
-            chat={selectedChat} 
-            onBack={() => setSelectedChat(null)}
-            onCall={(contact) => handleStartCall(contact, false)}
-            onVideoCall={(contact) => handleStartCall(contact, true)}
-          />
+          <div className="h-full flex flex-col">
+            <div className="flex-1">
+              <EnhancedChatWindow 
+                chat={selectedChat} 
+                onBack={() => setSelectedChat(null)}
+                onCall={(contact) => handleStartCall(contact, false)}
+                onVideoCall={(contact) => handleStartCall(contact, true)}
+              />
+            </div>
+            {/* AI Context-Aware Replies */}
+            <div className="p-3 border-t bg-white">
+              <ContextAwareReplies />
+            </div>
+            {/* AI Features Hub */}
+            <AIFeaturesHub />
+          </div>
         ) : (
           <ChatList onSelectChat={setSelectedChat} />
         );

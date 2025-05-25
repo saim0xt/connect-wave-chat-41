@@ -1,5 +1,4 @@
-
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Search, Camera, Edit, Pin, Archive, MoreVertical, Users, MessageCircle, Video, Phone, Plus, User } from 'lucide-react';
 import { Chat } from '../types/Message';
 import ChatContextMenu from './ChatContextMenu';
@@ -30,6 +29,11 @@ const ChatList: React.FC<ChatListProps> = ({
   const [showNewChatDialog, setShowNewChatDialog] = useState(false);
   const [showProfileDialog, setShowProfileDialog] = useState(false);
   const [showActionsDialog, setShowActionsDialog] = useState(false);
+  const [isScrolling, setIsScrolling] = useState(false);
+  const [hideSecondaryHeaders, setHideSecondaryHeaders] = useState(false);
+  
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const scrollTimeoutRef = useRef<NodeJS.Timeout>();
 
   const chats: Chat[] = [{
     id: 1,
@@ -126,6 +130,36 @@ const ChatList: React.FC<ChatListProps> = ({
     description: 'Weekly gaming sessions'
   }];
 
+  // Handle scroll behavior
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolling(true);
+      setHideSecondaryHeaders(true);
+      
+      // Clear existing timeout
+      if (scrollTimeoutRef.current) {
+        clearTimeout(scrollTimeoutRef.current);
+      }
+      
+      // Set new timeout to restore headers after scrolling stops
+      scrollTimeoutRef.current = setTimeout(() => {
+        setIsScrolling(false);
+        setHideSecondaryHeaders(false);
+      }, 1000); // 1 second after scrolling stops
+    };
+
+    const scrollElement = scrollAreaRef.current?.querySelector('[data-radix-scroll-area-viewport]');
+    if (scrollElement) {
+      scrollElement.addEventListener('scroll', handleScroll);
+      return () => {
+        scrollElement.removeEventListener('scroll', handleScroll);
+        if (scrollTimeoutRef.current) {
+          clearTimeout(scrollTimeoutRef.current);
+        }
+      };
+    }
+  }, []);
+
   const filteredChats = chats.filter(chat => {
     const matchesSearch = chat.name.toLowerCase().includes(searchQuery.toLowerCase()) || chat.lastMessage.toLowerCase().includes(searchQuery.toLowerCase());
     if (activeFilter === 'groups') return matchesSearch && chat.isGroup;
@@ -202,8 +236,8 @@ const ChatList: React.FC<ChatListProps> = ({
   return (
     <>
       <div className="h-full flex flex-col bg-white overflow-hidden">
-        {/* Header */}
-        <div className="p-4 border-b bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-50 flex-shrink-0">
+        {/* Main Header - Always visible */}
+        <div className={`p-4 border-b bg-gradient-to-r from-purple-50 via-blue-50 to-indigo-50 flex-shrink-0 transition-all duration-300 ${hideSecondaryHeaders ? 'pb-2' : ''}`}>
           <div className="flex items-center justify-between mb-4">
             <div>
               <h1 className="text-2xl font-bold bg-gradient-to-r from-purple-600 to-blue-600 bg-clip-text text-transparent">
@@ -273,37 +307,39 @@ const ChatList: React.FC<ChatListProps> = ({
             </div>
           </div>
 
-          {/* Search Bar */}
-          <div className="relative mb-4">
+          {/* Search Bar - Collapsible */}
+          <div className={`relative transition-all duration-300 ${hideSecondaryHeaders ? 'mb-0 opacity-0 transform -translate-y-2 pointer-events-none h-0 overflow-hidden' : 'mb-4 opacity-100 transform translate-y-0'}`}>
             <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
             <input type="text" placeholder="Search chats..." value={searchQuery} onChange={e => setSearchQuery(e.target.value)} className="w-full pl-10 pr-4 py-3 bg-white rounded-xl border-none focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all shadow-sm text-sm" />
           </div>
 
-          {/* Filter Tabs */}
-          <div className="flex space-x-1 bg-white rounded-xl p-1 shadow-sm">
-            {[{
-            id: 'all',
-            label: 'All'
-          }, {
-            id: 'personal',
-            label: 'Personal'
-          }, {
-            id: 'groups',
-            label: 'Groups'
-          }, {
-            id: 'unread',
-            label: 'Unread'
-          }].map(({
-            id,
-            label
-          }) => <button key={id} onClick={() => setActiveFilter(id)} className={`flex-1 px-3 py-2 rounded-lg text-xs font-bold transition-all duration-200 ${activeFilter === id ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg' : 'text-gray-600 hover:bg-gray-100'}`}>
-                {label}
-              </button>)}
+          {/* Filter Tabs - Collapsible */}
+          <div className={`transition-all duration-300 ${hideSecondaryHeaders ? 'opacity-0 transform -translate-y-2 pointer-events-none h-0 overflow-hidden' : 'opacity-100 transform translate-y-0'}`}>
+            <div className="flex space-x-1 bg-white rounded-xl p-1 shadow-sm">
+              {[{
+              id: 'all',
+              label: 'All'
+            }, {
+              id: 'personal',
+              label: 'Personal'
+            }, {
+              id: 'groups',
+              label: 'Groups'
+            }, {
+              id: 'unread',
+              label: 'Unread'
+            }].map(({
+              id,
+              label
+            }) => <button key={id} onClick={() => setActiveFilter(id)} className={`flex-1 px-3 py-2 rounded-lg text-xs font-bold transition-all duration-200 ${activeFilter === id ? 'bg-gradient-to-r from-purple-500 to-blue-500 text-white shadow-lg' : 'text-gray-600 hover:bg-gray-100'}`}>
+                  {label}
+                </button>)}
+            </div>
           </div>
         </div>
 
-        {/* Status Bar */}
-        <div className="px-4 py-3 border-b bg-gradient-to-r from-green-50 to-blue-50 flex-shrink-0">
+        {/* Status Bar - Collapsible */}
+        <div className={`px-4 py-3 border-b bg-gradient-to-r from-green-50 to-blue-50 flex-shrink-0 transition-all duration-300 ${hideSecondaryHeaders ? 'opacity-0 transform -translate-y-2 pointer-events-none h-0 overflow-hidden py-0' : 'opacity-100 transform translate-y-0'}`}>
           <div className="flex items-center space-x-3 cursor-pointer hover:bg-white/50 rounded-xl p-2 transition-all">
             <div className="w-10 h-10 bg-gradient-to-r from-green-400 to-blue-500 rounded-full flex items-center justify-center shadow-lg flex-shrink-0">
               <Camera className="w-5 h-5 text-white" />
@@ -320,7 +356,7 @@ const ChatList: React.FC<ChatListProps> = ({
         </div>
 
         {/* Chat List - Scrollable */}
-        <ScrollArea className="flex-1">
+        <ScrollArea className="flex-1" ref={scrollAreaRef}>
           {pinnedChats.length > 0 && <div>
               <div className="px-4 py-2 bg-gradient-to-r from-purple-50 to-blue-50 border-b">
                 <div className="flex items-center space-x-2">
