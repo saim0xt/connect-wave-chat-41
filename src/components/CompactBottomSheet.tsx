@@ -48,9 +48,9 @@ const CompactBottomSheet: React.FC<CompactBottomSheetProps> = ({
         </div>
         
         {/* Content with ScrollArea - Scrollable */}
-        <div className="flex-1 overflow-hidden">
+        <div className="flex-1 min-h-0">
           <ScrollArea className="h-full">
-            <div className="p-0">
+            <div className="h-full">
               {children}
             </div>
           </ScrollArea>

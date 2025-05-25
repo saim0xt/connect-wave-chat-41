@@ -55,7 +55,7 @@ const CompactChangePhoto: React.FC = () => {
   ];
 
   return (
-    <div className="p-4 space-y-6">
+    <div className="p-4 space-y-6 min-h-full">
       {/* Current Photo Preview */}
       <div className="text-center">
         <div className="relative inline-block">
@@ -127,12 +127,14 @@ const CompactChangePhoto: React.FC = () => {
 
       {/* Save Button */}
       {selectedPhoto && (
-        <button
-          onClick={handleSavePhoto}
-          className="w-full py-3 bg-blue-500 text-white rounded-lg font-medium hover:bg-blue-600 transition-colors"
-        >
-          Save Photo
-        </button>
+        <div className="pb-4">
+          <button
+            onClick={handleSavePhoto}
+            className="w-full py-3 bg-blue-500 text-white rounded-lg font-medium hover:bg-blue-600 transition-colors"
+          >
+            Save Photo
+          </button>
+        </div>
       )}
     </div>
   );

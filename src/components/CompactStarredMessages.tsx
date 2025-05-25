@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Search, Star, MessageSquare, Calendar } from 'lucide-react';
+import { Search, Star, Calendar } from 'lucide-react';
 
 const CompactStarredMessages: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -62,7 +62,7 @@ const CompactStarredMessages: React.FC = () => {
   };
 
   return (
-    <div className="p-4 space-y-4">
+    <div className="p-4 space-y-4 min-h-full">
       {/* Search */}
       <div className="relative">
         <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
@@ -81,7 +81,7 @@ const CompactStarredMessages: React.FC = () => {
       </div>
 
       {/* Messages List */}
-      <div className="space-y-3 max-h-96 overflow-y-auto">
+      <div className="space-y-3 pb-4">
         {filteredMessages.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-gray-500">
             <Star className="w-8 h-8 mb-2 opacity-50" />

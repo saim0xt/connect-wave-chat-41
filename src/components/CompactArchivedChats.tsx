@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Search, Archive, MessageSquare, MoreVertical, Trash2, ArchiveRestore } from 'lucide-react';
+import { Search, Archive, MessageSquare, Trash2, ArchiveRestore } from 'lucide-react';
 
 const CompactArchivedChats: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
@@ -58,7 +58,7 @@ const CompactArchivedChats: React.FC = () => {
   };
 
   return (
-    <div className="p-4 space-y-4">
+    <div className="p-4 space-y-4 min-h-full">
       {/* Search */}
       <div className="relative">
         <Search className="absolute left-3 top-3 w-4 h-4 text-gray-400" />
@@ -87,7 +87,7 @@ const CompactArchivedChats: React.FC = () => {
       </div>
 
       {/* Archived Chats List */}
-      <div className="space-y-2 max-h-96 overflow-y-auto">
+      <div className="space-y-2 pb-4">
         {filteredChats.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-8 text-gray-500">
             <Archive className="w-8 h-8 mb-2 opacity-50" />
