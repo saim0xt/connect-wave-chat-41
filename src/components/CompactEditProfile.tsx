@@ -15,7 +15,7 @@ const CompactEditProfile: React.FC = () => {
   };
 
   return (
-    <div className="p-4 space-y-4 min-h-full">
+    <div className="p-4 space-y-4">
       {/* Profile Picture */}
       <div className="text-center">
         <div className="w-20 h-20 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -67,6 +67,22 @@ const CompactEditProfile: React.FC = () => {
           <Save className="w-4 h-4" />
           <span>Save Changes</span>
         </button>
+      </div>
+
+      {/* Additional content to test scrolling */}
+      <div className="space-y-4">
+        <div className="bg-gray-50 p-4 rounded-lg">
+          <h4 className="font-medium text-gray-900 mb-2">Profile Settings</h4>
+          <p className="text-sm text-gray-600">Additional profile customization options</p>
+        </div>
+        <div className="bg-gray-50 p-4 rounded-lg">
+          <h4 className="font-medium text-gray-900 mb-2">Privacy Options</h4>
+          <p className="text-sm text-gray-600">Control who can see your profile information</p>
+        </div>
+        <div className="bg-gray-50 p-4 rounded-lg">
+          <h4 className="font-medium text-gray-900 mb-2">Backup Settings</h4>
+          <p className="text-sm text-gray-600">Configure automatic profile backup</p>
+        </div>
       </div>
     </div>
   );

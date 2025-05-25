@@ -78,7 +78,7 @@ const CompactPrivacySettings: React.FC = () => {
       </div>
 
       {/* Privacy Options */}
-      <div className="space-y-4">
+      <div className="space-y-3">
         {privacyOptions.map((option) => {
           const IconComponent = option.icon;
           
@@ -148,6 +148,22 @@ const CompactPrivacySettings: React.FC = () => {
             </div>
           );
         })}
+      </div>
+
+      {/* Additional content to test scrolling */}
+      <div className="space-y-3">
+        <div className="bg-gray-50 p-3 rounded-lg">
+          <h4 className="font-medium text-gray-900 text-sm mb-1">Blocked Contacts</h4>
+          <p className="text-xs text-gray-600">Manage blocked users</p>
+        </div>
+        <div className="bg-gray-50 p-3 rounded-lg">
+          <h4 className="font-medium text-gray-900 text-sm mb-1">Security Settings</h4>
+          <p className="text-xs text-gray-600">Two-factor authentication</p>
+        </div>
+        <div className="bg-gray-50 p-3 rounded-lg">
+          <h4 className="font-medium text-gray-900 text-sm mb-1">Data Usage</h4>
+          <p className="text-xs text-gray-600">Manage data and storage</p>
+        </div>
       </div>
     </div>
   );

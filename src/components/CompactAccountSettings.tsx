@@ -52,7 +52,7 @@ const CompactAccountSettings: React.FC = () => {
   ];
 
   return (
-    <div className="p-4 space-y-4 min-h-full">
+    <div className="p-4 space-y-4">
       <div className="bg-gray-50 border border-gray-200 rounded-lg p-3">
         <div className="flex items-center space-x-2">
           <Settings className="w-4 h-4 text-gray-600" />
@@ -62,7 +62,7 @@ const CompactAccountSettings: React.FC = () => {
         </div>
       </div>
 
-      <div className="space-y-2 pb-4">
+      <div className="space-y-2">
         {accountActions.map((action) => {
           const IconComponent = action.icon;
           
@@ -82,6 +82,26 @@ const CompactAccountSettings: React.FC = () => {
             </button>
           );
         })}
+      </div>
+
+      {/* Additional content to test scrolling */}
+      <div className="space-y-3">
+        <div className="bg-gray-50 p-3 rounded-lg">
+          <h4 className="font-medium text-gray-900 text-sm mb-1">Account Information</h4>
+          <p className="text-xs text-gray-600">View your account details</p>
+        </div>
+        <div className="bg-gray-50 p-3 rounded-lg">
+          <h4 className="font-medium text-gray-900 text-sm mb-1">Subscription</h4>
+          <p className="text-xs text-gray-600">Manage your premium subscription</p>
+        </div>
+        <div className="bg-gray-50 p-3 rounded-lg">
+          <h4 className="font-medium text-gray-900 text-sm mb-1">Connected Devices</h4>
+          <p className="text-xs text-gray-600">See all devices using your account</p>
+        </div>
+        <div className="bg-gray-50 p-3 rounded-lg">
+          <h4 className="font-medium text-gray-900 text-sm mb-1">Export Data</h4>
+          <p className="text-xs text-gray-600">Download all your data</p>
+        </div>
       </div>
     </div>
   );

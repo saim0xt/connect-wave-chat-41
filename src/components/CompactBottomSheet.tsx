@@ -1,7 +1,6 @@
 
 import React from 'react';
 import { X } from 'lucide-react';
-import { ScrollArea } from './ui/scroll-area';
 
 interface CompactBottomSheetProps {
   isOpen: boolean;
@@ -21,10 +20,10 @@ const CompactBottomSheet: React.FC<CompactBottomSheetProps> = ({
   if (!isOpen) return null;
 
   const heightClasses = {
-    sm: 'max-h-[40vh] min-h-[30vh]',
-    md: 'max-h-[60vh] min-h-[40vh]',
-    lg: 'max-h-[80vh] min-h-[60vh]',
-    xl: 'max-h-[90vh] min-h-[70vh]'
+    sm: 'h-[40vh]',
+    md: 'h-[60vh]', 
+    lg: 'h-[80vh]',
+    xl: 'h-[90vh]'
   };
 
   return (
@@ -33,7 +32,7 @@ const CompactBottomSheet: React.FC<CompactBottomSheetProps> = ({
       onClick={onClose}
     >
       <div 
-        className={`bg-white rounded-t-2xl w-full max-w-md ${heightClasses[height]} animate-slide-in-bottom shadow-2xl flex flex-col overflow-hidden`}
+        className={`bg-white rounded-t-2xl w-full max-w-md ${heightClasses[height]} animate-slide-in-bottom shadow-2xl flex flex-col`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header - Fixed */}
@@ -47,13 +46,9 @@ const CompactBottomSheet: React.FC<CompactBottomSheetProps> = ({
           </button>
         </div>
         
-        {/* Content with ScrollArea - Scrollable */}
-        <div className="flex-1 min-h-0">
-          <ScrollArea className="h-full">
-            <div className="h-full">
-              {children}
-            </div>
-          </ScrollArea>
+        {/* Content - Scrollable */}
+        <div className="flex-1 overflow-y-auto">
+          {children}
         </div>
       </div>
     </div>

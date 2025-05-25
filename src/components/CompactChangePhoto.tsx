@@ -55,7 +55,7 @@ const CompactChangePhoto: React.FC = () => {
   ];
 
   return (
-    <div className="p-4 space-y-6 min-h-full">
+    <div className="p-4 space-y-6">
       {/* Current Photo Preview */}
       <div className="text-center">
         <div className="relative inline-block">
@@ -136,6 +136,18 @@ const CompactChangePhoto: React.FC = () => {
           </button>
         </div>
       )}
+
+      {/* Additional content to test scrolling */}
+      <div className="space-y-4">
+        <div className="bg-gray-50 p-4 rounded-lg">
+          <h4 className="font-medium text-gray-900 mb-2">Recent Photos</h4>
+          <p className="text-sm text-gray-600">View your recently uploaded photos</p>
+        </div>
+        <div className="bg-gray-50 p-4 rounded-lg">
+          <h4 className="font-medium text-gray-900 mb-2">Photo History</h4>
+          <p className="text-sm text-gray-600">See all your previous profile photos</p>
+        </div>
+      </div>
     </div>
   );
 };
