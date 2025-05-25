@@ -1,7 +1,6 @@
 
 import React, { useState } from 'react';
 import { User, Settings, Camera, Edit, Bell, Shield } from 'lucide-react';
-import { ScrollArea } from "@/components/ui/scroll-area";
 import CompactBottomSheet from './CompactBottomSheet';
 import CompactEditProfile from './CompactEditProfile';
 import CompactNotificationSettings from './CompactNotificationSettings';
@@ -87,44 +86,40 @@ const CompactProfile: React.FC = () => {
 
   return (
     <>
-      <div className="flex flex-col h-full max-h-[80vh]">
-        {/* Fixed Header */}
-        <div className="flex-shrink-0 p-4 border-b bg-gradient-to-r from-purple-50 to-blue-50">
-          <div className="flex items-center space-x-4 p-3 bg-white/50 backdrop-blur-sm rounded-lg">
-            <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
-              <User className="w-6 h-6 text-white" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-bold text-gray-900">John Doe</h3>
-              <p className="text-sm text-gray-600">Available</p>
-              <p className="text-xs text-gray-500">+1 (555) 123-4567</p>
-            </div>
+      <div className="p-4">
+        {/* Profile Header */}
+        <div className="flex items-center space-x-4 mb-6 p-3 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg">
+          <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
+            <User className="w-6 h-6 text-white" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-bold text-gray-900">John Doe</h3>
+            <p className="text-sm text-gray-600">Available</p>
+            <p className="text-xs text-gray-500">+1 (555) 123-4567</p>
           </div>
         </div>
 
-        {/* Scrollable Actions */}
-        <ScrollArea className="flex-1">
-          <div className="p-4 space-y-2">
-            {profileActions.map((action) => {
-              const IconComponent = action.icon;
-              return (
-                <button
-                  key={action.id}
-                  onClick={() => handleAction(action.id)}
-                  className="w-full flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors group"
-                >
-                  <div className={`w-8 h-8 ${action.bgColor} rounded-full flex items-center justify-center group-hover:scale-110 transition-transform duration-200`}>
-                    <IconComponent className={`w-4 h-4 ${action.color}`} />
-                  </div>
-                  <div className="flex-1 text-left">
-                    <h4 className="font-medium text-gray-900 text-sm">{action.title}</h4>
-                    <p className="text-xs text-gray-600">{action.description}</p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </ScrollArea>
+        {/* Actions */}
+        <div className="space-y-2">
+          {profileActions.map((action) => {
+            const IconComponent = action.icon;
+            return (
+              <button
+                key={action.id}
+                onClick={() => handleAction(action.id)}
+                className="w-full flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors"
+              >
+                <div className={`w-8 h-8 ${action.bgColor} rounded-full flex items-center justify-center`}>
+                  <IconComponent className={`w-4 h-4 ${action.color}`} />
+                </div>
+                <div className="flex-1 text-left">
+                  <h4 className="font-medium text-gray-900 text-sm">{action.title}</h4>
+                  <p className="text-xs text-gray-600">{action.description}</p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* Individual Action Sheets */}
