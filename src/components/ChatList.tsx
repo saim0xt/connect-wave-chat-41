@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Search, Camera, Edit, Pin, Archive, MoreVertical, Users, MessageCircle, Video, Phone, Plus, User } from 'lucide-react';
 import { Chat } from '../types/Message';
 import ChatContextMenu from './ChatContextMenu';
-import CompactBottomSheet from './CompactBottomSheet';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import CompactNewChat from './CompactNewChat';
 import CompactProfile from './CompactProfile';
 import CompactMoreActions from './CompactMoreActions';
@@ -24,9 +25,9 @@ const ChatList: React.FC<ChatListProps> = ({
 }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeFilter, setActiveFilter] = useState('all');
-  const [showNewChatSheet, setShowNewChatSheet] = useState(false);
-  const [showProfileSheet, setShowProfileSheet] = useState(false);
-  const [showActionsSheet, setShowActionsSheet] = useState(false);
+  const [showNewChatDialog, setShowNewChatDialog] = useState(false);
+  const [showProfileDialog, setShowProfileDialog] = useState(false);
+  const [showActionsDialog, setShowActionsDialog] = useState(false);
 
   const chats: Chat[] = [{
     id: 1,
@@ -148,7 +149,7 @@ const ChatList: React.FC<ChatListProps> = ({
   };
 
   const handleNewChatSelect = (chat: Chat) => {
-    setShowNewChatSheet(false);
+    setShowNewChatDialog(false);
     onSelectChat(chat);
   };
 
@@ -211,27 +212,56 @@ const ChatList: React.FC<ChatListProps> = ({
               </p>
             </div>
             <div className="flex items-center space-x-2">
-              <button 
-                onClick={() => setShowNewChatSheet(true)} 
-                className="p-2 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-xl hover:shadow-lg transition-all duration-200" 
-                title="New Chat"
-              >
-                <Edit className="w-5 h-5" />
-              </button>
-              <button 
-                onClick={() => setShowProfileSheet(true)} 
-                className="p-2 bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-xl hover:shadow-lg transition-all duration-200" 
-                title="Profile"
-              >
-                <User className="w-5 h-5" />
-              </button>
-              <button 
-                onClick={() => setShowActionsSheet(true)} 
-                className="p-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl hover:shadow-lg transition-all duration-200" 
-                title="More Actions"
-              >
-                <Plus className="w-5 h-5" />
-              </button>
+              <Dialog open={showNewChatDialog} onOpenChange={setShowNewChatDialog}>
+                <DialogTrigger asChild>
+                  <button 
+                    className="p-2 bg-gradient-to-r from-purple-500 to-blue-500 text-white rounded-xl hover:shadow-lg transition-all duration-200" 
+                    title="New Chat"
+                  >
+                    <Edit className="w-5 h-5" />
+                  </button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md max-h-[80vh] p-0">
+                  <DialogHeader className="p-4 border-b">
+                    <DialogTitle>New Chat</DialogTitle>
+                  </DialogHeader>
+                  <CompactNewChat onSelectChat={handleNewChatSelect} />
+                </DialogContent>
+              </Dialog>
+
+              <Dialog open={showProfileDialog} onOpenChange={setShowProfileDialog}>
+                <DialogTrigger asChild>
+                  <button 
+                    className="p-2 bg-gradient-to-r from-green-500 to-teal-500 text-white rounded-xl hover:shadow-lg transition-all duration-200" 
+                    title="Profile"
+                  >
+                    <User className="w-5 h-5" />
+                  </button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md max-h-[70vh] p-0">
+                  <DialogHeader className="p-4 border-b">
+                    <DialogTitle>Profile</DialogTitle>
+                  </DialogHeader>
+                  <CompactProfile />
+                </DialogContent>
+              </Dialog>
+
+              <Dialog open={showActionsDialog} onOpenChange={setShowActionsDialog}>
+                <DialogTrigger asChild>
+                  <button 
+                    className="p-2 bg-gradient-to-r from-orange-500 to-red-500 text-white rounded-xl hover:shadow-lg transition-all duration-200" 
+                    title="More Actions"
+                  >
+                    <Plus className="w-5 h-5" />
+                  </button>
+                </DialogTrigger>
+                <DialogContent className="max-w-md max-h-[80vh] p-0">
+                  <DialogHeader className="p-4 border-b">
+                    <DialogTitle>More Actions</DialogTitle>
+                  </DialogHeader>
+                  <CompactMoreActions />
+                </DialogContent>
+              </Dialog>
             </div>
           </div>
 
@@ -316,34 +346,6 @@ const ChatList: React.FC<ChatListProps> = ({
             </div>}
         </div>
       </div>
-
-      {/* Compact Bottom Sheets */}
-      <CompactBottomSheet
-        isOpen={showNewChatSheet}
-        onClose={() => setShowNewChatSheet(false)}
-        title="New Chat"
-        height="lg"
-      >
-        <CompactNewChat onSelectChat={handleNewChatSelect} />
-      </CompactBottomSheet>
-
-      <CompactBottomSheet
-        isOpen={showProfileSheet}
-        onClose={() => setShowProfileSheet(false)}
-        title="Profile"
-        height="md"
-      >
-        <CompactProfile />
-      </CompactBottomSheet>
-
-      <CompactBottomSheet
-        isOpen={showActionsSheet}
-        onClose={() => setShowActionsSheet(false)}
-        title="More Actions"
-        height="lg"
-      >
-        <CompactMoreActions />
-      </CompactBottomSheet>
     </>
   );
 };
