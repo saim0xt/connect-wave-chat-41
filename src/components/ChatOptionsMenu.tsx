@@ -15,9 +15,11 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Chat } from '../types/Message';
+import ContactInfoDialog from './ContactInfoDialog';
+import MediaGalleryDialog from './MediaGalleryDialog';
+import ChatSettingsDialog from './ChatSettingsDialog';
 
 interface ChatOptionsMenuProps {
   chat: Chat;
@@ -28,6 +30,8 @@ interface ChatOptionsMenuProps {
   onClearChat: () => void;
   onReportChat: () => void;
   onBlockContact: () => void;
+  onCall?: () => void;
+  onVideoCall?: () => void;
 }
 
 const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
@@ -38,9 +42,14 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
   onMuteChat,
   onClearChat,
   onReportChat,
-  onBlockContact
+  onBlockContact,
+  onCall,
+  onVideoCall
 }) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [showContactInfo, setShowContactInfo] = useState(false);
+  const [showMediaGallery, setShowMediaGallery] = useState(false);
+  const [showChatSettings, setShowChatSettings] = useState(false);
   const [showClearDialog, setShowClearDialog] = useState(false);
   const [showBlockDialog, setShowBlockDialog] = useState(false);
   const [showReportDialog, setShowReportDialog] = useState(false);
@@ -70,9 +79,8 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
 
   const exportChatHistory = () => {
     console.log('Exporting chat history...');
-    // Simulate export functionality
     const element = document.createElement('a');
-    const file = new Blob(['Chat history export for ' + chat.name], { type: 'text/plain' });
+    const file = new Blob(['Chat history export for ' + chat.name + '\n\nThis is a sample export of your chat history.'], { type: 'text/plain' });
     element.href = URL.createObjectURL(file);
     element.download = `${chat.name}-chat-history.txt`;
     document.body.appendChild(element);
@@ -87,12 +95,16 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
         title: `Contact: ${chat.name}`,
         text: `Connect with ${chat.name} on ConnectWave`,
         url: window.location.href
-      });
+      }).catch(err => console.log('Error sharing:', err));
     } else {
-      // Fallback for browsers that don't support native sharing
-      navigator.clipboard.writeText(`Connect with ${chat.name} on ConnectWave`);
+      navigator.clipboard.writeText(`Connect with ${chat.name} on ConnectWave: ${window.location.href}`);
     }
     setIsOpen(false);
+  };
+
+  const handleUpdateChatSettings = (settings: any) => {
+    console.log('Updating chat settings:', settings);
+    // Here you would typically update the chat settings in your state management
   };
 
   return (
@@ -129,7 +141,10 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
           
           {/* Contact/Group Info */}
           <DropdownMenuItem 
-            onClick={() => handleItemClick(onContactInfo)}
+            onClick={() => {
+              setShowContactInfo(true);
+              setIsOpen(false);
+            }}
             className="flex items-center space-x-3 px-4 py-3 hover:bg-blue-50 transition-colors cursor-pointer"
           >
             <UserCheck className="w-5 h-5 text-blue-600" />
@@ -140,7 +155,13 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
           </DropdownMenuItem>
           
           {/* Media and Files */}
-          <DropdownMenuItem className="flex items-center space-x-3 px-4 py-3 hover:bg-green-50 transition-colors cursor-pointer">
+          <DropdownMenuItem 
+            onClick={() => {
+              setShowMediaGallery(true);
+              setIsOpen(false);
+            }}
+            className="flex items-center space-x-3 px-4 py-3 hover:bg-green-50 transition-colors cursor-pointer"
+          >
             <Image className="w-5 h-5 text-green-600" />
             <div>
               <span className="font-medium">Media & Files</span>
@@ -161,6 +182,21 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
           </DropdownMenuItem>
           
           <DropdownMenuSeparator />
+          
+          {/* Chat Settings */}
+          <DropdownMenuItem 
+            onClick={() => {
+              setShowChatSettings(true);
+              setIsOpen(false);
+            }}
+            className="flex items-center space-x-3 px-4 py-3 hover:bg-indigo-50 transition-colors cursor-pointer"
+          >
+            <Settings className="w-5 h-5 text-indigo-600" />
+            <div>
+              <span className="font-medium">Chat Settings</span>
+              <p className="text-xs text-gray-500">Privacy, notifications, and more</p>
+            </div>
+          </DropdownMenuItem>
           
           {/* Chat Actions */}
           <DropdownMenuItem className="flex items-center space-x-3 px-4 py-3 hover:bg-yellow-50 transition-colors cursor-pointer">
@@ -265,6 +301,37 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
         </DropdownMenuContent>
       </DropdownMenu>
 
+      {/* Dialogs */}
+      <ContactInfoDialog
+        isOpen={showContactInfo}
+        onClose={() => setShowContactInfo(false)}
+        chat={chat}
+        onCall={() => {
+          onCall?.();
+          setShowContactInfo(false);
+        }}
+        onVideoCall={() => {
+          onVideoCall?.();
+          setShowContactInfo(false);
+        }}
+        onMessage={() => setShowContactInfo(false)}
+        onMute={onMuteChat}
+        onBlock={onBlockContact}
+        onDelete={() => console.log('Delete contact')}
+      />
+
+      <MediaGalleryDialog
+        isOpen={showMediaGallery}
+        onClose={() => setShowMediaGallery(false)}
+      />
+
+      <ChatSettingsDialog
+        isOpen={showChatSettings}
+        onClose={() => setShowChatSettings(false)}
+        chat={chat}
+        onUpdateSettings={handleUpdateChatSettings}
+      />
+
       {/* Clear Chat Dialog */}
       <Dialog open={showClearDialog} onOpenChange={setShowClearDialog}>
         <DialogContent className="sm:max-w-md">
@@ -336,19 +403,34 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 mt-4">
-            <button className="w-full text-left p-3 hover:bg-gray-50 rounded-lg border">
+            <button 
+              onClick={handleReportChat}
+              className="w-full text-left p-3 hover:bg-gray-50 rounded-lg border"
+            >
               Spam or unwanted messages
             </button>
-            <button className="w-full text-left p-3 hover:bg-gray-50 rounded-lg border">
+            <button 
+              onClick={handleReportChat}
+              className="w-full text-left p-3 hover:bg-gray-50 rounded-lg border"
+            >
               Harassment or bullying
             </button>
-            <button className="w-full text-left p-3 hover:bg-gray-50 rounded-lg border">
+            <button 
+              onClick={handleReportChat}
+              className="w-full text-left p-3 hover:bg-gray-50 rounded-lg border"
+            >
               Inappropriate content
             </button>
-            <button className="w-full text-left p-3 hover:bg-gray-50 rounded-lg border">
+            <button 
+              onClick={handleReportChat}
+              className="w-full text-left p-3 hover:bg-gray-50 rounded-lg border"
+            >
               Impersonation
             </button>
-            <button className="w-full text-left p-3 hover:bg-gray-50 rounded-lg border">
+            <button 
+              onClick={handleReportChat}
+              className="w-full text-left p-3 hover:bg-gray-50 rounded-lg border"
+            >
               Other
             </button>
           </div>
@@ -358,12 +440,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
               className="px-4 py-2 text-gray-600 hover:bg-gray-100 rounded-lg transition-colors"
             >
               Cancel
-            </button>
-            <button 
-              onClick={handleReportChat}
-              className="px-4 py-2 bg-yellow-600 text-white rounded-lg hover:bg-yellow-700 transition-colors"
-            >
-              Submit Report
             </button>
           </div>
         </DialogContent>

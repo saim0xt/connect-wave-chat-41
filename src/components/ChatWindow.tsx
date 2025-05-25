@@ -226,55 +226,53 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
   };
 
   const handleVoiceCall = () => {
+    console.log('Starting voice call with', chat.name);
     setCallingType('voice');
     setShowCalling(true);
     setIsIncomingCall(false);
   };
 
   const handleVideoCall = () => {
+    console.log('Starting video call with', chat.name);
     setCallingType('video');
     setShowCalling(true);
     setIsIncomingCall(false);
   };
 
   const handleEndCall = () => {
+    console.log('Call ended');
     setShowCalling(false);
     setIsIncomingCall(false);
   };
 
   const handleContactInfo = () => {
-    console.log('Show contact info');
-    setShowOptionsMenu(false);
+    console.log('Show contact info for', chat.name);
   };
 
   const handleChatSettings = () => {
-    console.log('Show chat settings');
-    setShowOptionsMenu(false);
+    console.log('Show chat settings for', chat.name);
   };
 
   const handleSearchMessages = () => {
     setShowSearch(true);
-    setShowOptionsMenu(false);
+    console.log('Search messages in chat with', chat.name);
   };
 
   const handleMuteChat = () => {
-    console.log('Toggle mute chat');
-    setShowOptionsMenu(false);
+    console.log('Toggle mute for chat with', chat.name);
   };
 
   const handleClearChat = () => {
-    console.log('Clear chat');
-    setShowOptionsMenu(false);
+    console.log('Clear chat with', chat.name);
+    setMessages([]);
   };
 
   const handleReportChat = () => {
-    console.log('Report chat');
-    setShowOptionsMenu(false);
+    console.log('Report chat with', chat.name);
   };
 
   const handleBlockContact = () => {
-    console.log('Block contact');
-    setShowOptionsMenu(false);
+    console.log('Block contact', chat.name);
   };
 
   if (showCalling) {
@@ -357,6 +355,8 @@ const ChatWindow: React.FC<ChatWindowProps> = ({ chat, onBack }) => {
             onClearChat={handleClearChat}
             onReportChat={handleReportChat}
             onBlockContact={handleBlockContact}
+            onCall={handleVoiceCall}
+            onVideoCall={handleVideoCall}
           />
         </div>
       </div>
