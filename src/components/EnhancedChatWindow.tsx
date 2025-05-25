@@ -309,13 +309,6 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({
           
           <div className="flex items-center space-x-2 flex-shrink-0">
             <button 
-              onClick={handleViewMedia}
-              className="p-3 hover:bg-white/20 rounded-full transition-colors touch-manipulation active:scale-95"
-              title="View media"
-            >
-              <Image className="w-5 h-5" />
-            </button>
-            <button 
               onClick={handleVideoCall}
               className="p-3 hover:bg-white/20 rounded-full transition-colors touch-manipulation active:scale-95"
             >
