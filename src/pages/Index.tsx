@@ -8,10 +8,11 @@ import SettingsPanel from '../components/SettingsPanel';
 import StatusPanel from '../components/StatusPanel';
 import CallsPanel from '../components/CallsPanel';
 import { MessageSquare, Users, Settings, User, Phone, Camera } from 'lucide-react';
+import { Chat } from '../types/Message';
 
 const Index = () => {
   const [activeView, setActiveView] = useState('chats');
-  const [selectedChat, setSelectedChat] = useState(null);
+  const [selectedChat, setSelectedChat] = useState<Chat | null>(null);
 
   const renderMainContent = () => {
     switch (activeView) {
@@ -36,6 +37,16 @@ const Index = () => {
     }
   };
 
+  const getUnreadCount = (viewId: string) => {
+    // This would normally come from your state management
+    const counts = {
+      chats: 28,
+      status: 5,
+      calls: 2
+    };
+    return counts[viewId as keyof typeof counts] || 0;
+  };
+
   return (
     <div className="h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex flex-col">
       {/* Enhanced Header */}
@@ -46,12 +57,18 @@ const Index = () => {
           </div>
           <div>
             <h1 className="text-xl font-bold text-gray-800">ConnectWave</h1>
-            <p className="text-xs text-gray-500">v2.0</p>
+            <p className="text-xs text-gray-500">v3.0 • Enhanced Edition</p>
           </div>
         </div>
-        <div className="flex items-center space-x-3">
-          <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-          <span className="text-sm text-gray-600">Online</span>
+        <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-2">
+            <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+            <span className="text-sm text-gray-600">Online</span>
+          </div>
+          <div className="text-right">
+            <p className="text-xs text-gray-500">Total Unread</p>
+            <p className="text-lg font-bold text-blue-600">{getUnreadCount('chats')}</p>
+          </div>
         </div>
       </div>
 
@@ -64,9 +81,9 @@ const Index = () => {
       <div className="bg-white border-t shadow-lg px-2 py-1">
         <div className="flex justify-around items-center">
           {[
-            { id: 'chats', icon: MessageSquare, label: 'Chats', badge: 3 },
-            { id: 'status', icon: Camera, label: 'Status', badge: 2 },
-            { id: 'calls', icon: Phone, label: 'Calls' },
+            { id: 'chats', icon: MessageSquare, label: 'Chats', badge: getUnreadCount('chats') },
+            { id: 'status', icon: Camera, label: 'Status', badge: getUnreadCount('status') },
+            { id: 'calls', icon: Phone, label: 'Calls', badge: getUnreadCount('calls') },
             { id: 'contacts', icon: Users, label: 'Contacts' },
             { id: 'settings', icon: Settings, label: 'Settings' }
           ].map(({ id, icon: Icon, label, badge }) => (
@@ -81,9 +98,11 @@ const Index = () => {
             >
               <Icon className="w-6 h-6" />
               <span className="text-xs font-medium">{label}</span>
-              {badge && (
-                <div className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center">
-                  <span className="text-xs text-white font-bold">{badge}</span>
+              {badge && badge > 0 && (
+                <div className="absolute -top-1 -right-1 min-w-5 h-5 bg-red-500 rounded-full flex items-center justify-center px-1">
+                  <span className="text-xs text-white font-bold">
+                    {badge > 99 ? '99+' : badge}
+                  </span>
                 </div>
               )}
             </button>
