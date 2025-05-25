@@ -126,7 +126,7 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({ chat, onBack })
     };
   }, [isRecording]);
 
-  const sendMessage = (type: 'text' | 'voice' | 'image' | 'document' | 'location' = 'text', content?: any) => {
+  const sendMessage = (type: 'text' | 'voice' | 'image' | 'video' | 'document' | 'location' = 'text', content?: any) => {
     if (type === 'text' && !message.trim()) return;
     
     const newMessage: Message = {
@@ -276,6 +276,26 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({ chat, onBack })
             )}
 
             {msg.messageType === 'voice' && (
+              <div className="flex items-center space-x-3 min-w-48">
+                <button 
+                  onClick={() => setPlayingAudio(playingAudio === msg.id ? null : msg.id)}
+                  className={`p-2 rounded-full ${isMe ? 'bg-white/20' : 'bg-purple-100'}`}
+                >
+                  {playingAudio === msg.id ? 
+                    <Pause className="w-4 h-4" /> : 
+                    <Play className="w-4 h-4" />
+                  }
+                </button>
+                <div className="flex-1">
+                  <div className={`w-full h-2 rounded-full ${isMe ? 'bg-white/20' : 'bg-gray-200'} mb-1`}>
+                    <div className={`h-full w-1/3 rounded-full ${isMe ? 'bg-white' : 'bg-purple-500'}`}></div>
+                  </div>
+                  <p className="text-xs opacity-75">{msg.duration}</p>
+                </div>
+              </div>
+            )}
+
+            {msg.messageType === 'video' && (
               <div className="flex items-center space-x-3 min-w-48">
                 <button 
                   onClick={() => setPlayingAudio(playingAudio === msg.id ? null : msg.id)}
