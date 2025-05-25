@@ -107,8 +107,6 @@ const CompactMoreActions: React.FC = () => {
       case 'group':
       case 'broadcast':
       case 'settings':
-      case 'event':
-      case 'group-invite':
         return 'xl';
       case 'channel':
       case 'starred':
@@ -131,27 +129,6 @@ const CompactMoreActions: React.FC = () => {
         return <CompactInviteFriends />;
       case 'channel':
         return <CompactCreateChannel />;
-      case 'event':
-        return (
-          <CompactGroupEventScheduler
-            isOpen={true}
-            onClose={() => setActiveSheet(null)}
-            groupName="Current Group"
-            onCreateEvent={(event) => {
-              console.log('Event created:', event);
-              setActiveSheet(null);
-            }}
-          />
-        );
-      case 'group-invite':
-        return (
-          <CompactGroupInviteManager
-            isOpen={true}
-            onClose={() => setActiveSheet(null)}
-            groupName="Current Group"
-            groupId="group123"
-          />
-        );
       case 'starred':
         return <CompactStarredMessages />;
       case 'archived':
@@ -200,7 +177,7 @@ const CompactMoreActions: React.FC = () => {
         </div>
       </ScrollArea>
 
-      {/* Individual Action Sheets - Only show for non-dialog actions */}
+      {/* Bottom Sheet for regular actions */}
       {activeSheet && !['event', 'group-invite', 'admin'].includes(activeSheet) && (
         <CompactBottomSheet
           isOpen={true}
@@ -212,9 +189,27 @@ const CompactMoreActions: React.FC = () => {
         </CompactBottomSheet>
       )}
 
-      {/* Direct Dialog Components */}
-      {activeSheet === 'event' && renderSheetContent(activeSheet)}
-      {activeSheet === 'group-invite' && renderSheetContent(activeSheet)}
+      {/* Dialog Components */}
+      {activeSheet === 'event' && (
+        <CompactGroupEventScheduler
+          isOpen={true}
+          onClose={() => setActiveSheet(null)}
+          groupName="Current Group"
+          onCreateEvent={(event) => {
+            console.log('Event created:', event);
+            setActiveSheet(null);
+          }}
+        />
+      )}
+
+      {activeSheet === 'group-invite' && (
+        <CompactGroupInviteManager
+          isOpen={true}
+          onClose={() => setActiveSheet(null)}
+          groupName="Current Group"
+          groupId="group123"
+        />
+      )}
     </>
   );
 };
