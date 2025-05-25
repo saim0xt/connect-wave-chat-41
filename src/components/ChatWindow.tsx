@@ -1,10 +1,11 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { ArrowDown, Phone, Video, Send, Plus, Mic, Heart, ThumbsUp, Laugh, Angry, MoreVertical, Reply, Forward, Star } from 'lucide-react';
+import { Message, MessageReactions } from '../types/Message';
 
 const ChatWindow = ({ chat, onBack }) => {
   const [message, setMessage] = useState('');
-  const [messages, setMessages] = useState([
+  const [messages, setMessages] = useState<Message[]>([
     {
       id: 1,
       text: 'Hey! How are you doing?',
@@ -15,14 +16,14 @@ const ChatWindow = ({ chat, onBack }) => {
     },
     {
       id: 2,
-      text: 'I\'m doing great! Just finished a big project at work.',
+      text: "I'm doing great! Just finished a big project at work.",
       sender: 'me',
       time: '10:32',
       status: 'read'
     },
     {
       id: 3,
-      text: 'That\'s awesome! What kind of project was it?',
+      text: "That's awesome! What kind of project was it?",
       sender: 'other',
       time: '10:33',
       status: 'read',
@@ -38,8 +39,9 @@ const ChatWindow = ({ chat, onBack }) => {
     }
   ]);
   const [isTyping, setIsTyping] = useState(false);
-  const [selectedMessage, setSelectedMessage] = useState(null);
-  const [showReactions, setShowReactions] = useState(null);
+  const [selectedMessage, setSelectedMessage] = useState<number | null>(null);
+  const [showReactions, setShowReactions] = useState<number | null>(null);
+  const [longPressTimer, setLongPressTimer] = useState<NodeJS.Timeout | null>(null);
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
@@ -52,7 +54,7 @@ const ChatWindow = ({ chat, onBack }) => {
 
   const sendMessage = () => {
     if (message.trim()) {
-      const newMessage = {
+      const newMessage: Message = {
         id: messages.length + 1,
         text: message,
         sender: 'me',
@@ -66,9 +68,9 @@ const ChatWindow = ({ chat, onBack }) => {
       setTimeout(() => setIsTyping(true), 1000);
       setTimeout(() => {
         setIsTyping(false);
-        const response = {
+        const response: Message = {
           id: messages.length + 2,
-          text: 'That sounds incredible! Can\'t wait to try it out! 😍',
+          text: "That sounds incredible! Can't wait to try it out! 😍",
           sender: 'other',
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           status: 'read'
@@ -78,7 +80,7 @@ const ChatWindow = ({ chat, onBack }) => {
     }
   };
 
-  const addReaction = (messageId, reaction) => {
+  const addReaction = (messageId: number, reaction: keyof MessageReactions) => {
     setMessages(prev => prev.map(msg => {
       if (msg.id === messageId) {
         const reactions = { ...msg.reactions };
@@ -90,10 +92,24 @@ const ChatWindow = ({ chat, onBack }) => {
     setShowReactions(null);
   };
 
-  const toggleStar = (messageId) => {
+  const toggleStar = (messageId: number) => {
     setMessages(prev => prev.map(msg => 
       msg.id === messageId ? { ...msg, starred: !msg.starred } : msg
     ));
+  };
+
+  const handleLongPressStart = (messageId: number) => {
+    const timer = setTimeout(() => {
+      setSelectedMessage(messageId);
+    }, 500);
+    setLongPressTimer(timer);
+  };
+
+  const handleLongPressEnd = () => {
+    if (longPressTimer) {
+      clearTimeout(longPressTimer);
+      setLongPressTimer(null);
+    }
   };
 
   const reactionEmojis = {
@@ -103,7 +119,7 @@ const ChatWindow = ({ chat, onBack }) => {
     angry: '😠'
   };
 
-  const getStatusIcon = (status) => {
+  const getStatusIcon = (status: string) => {
     switch (status) {
       case 'sent':
         return '✓';
@@ -169,7 +185,11 @@ const ChatWindow = ({ chat, onBack }) => {
                     ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white'
                     : 'bg-white shadow-sm border'
                 }`}
-                onLongPress={() => setSelectedMessage(msg.id)}
+                onMouseDown={() => handleLongPressStart(msg.id)}
+                onMouseUp={handleLongPressEnd}
+                onMouseLeave={handleLongPressEnd}
+                onTouchStart={() => handleLongPressStart(msg.id)}
+                onTouchEnd={handleLongPressEnd}
                 onClick={() => setShowReactions(showReactions === msg.id ? null : msg.id)}
               >
                 <div className="flex items-start justify-between">
@@ -197,7 +217,7 @@ const ChatWindow = ({ chat, onBack }) => {
                   <div className="flex space-x-1 mt-1">
                     {Object.entries(msg.reactions).map(([reaction, count]) => (
                       <div key={reaction} className="bg-white/20 rounded-full px-2 py-1 text-xs flex items-center space-x-1">
-                        <span>{reactionEmojis[reaction]}</span>
+                        <span>{reactionEmojis[reaction as keyof MessageReactions]}</span>
                         <span>{count}</span>
                       </div>
                     ))}
@@ -233,7 +253,7 @@ const ChatWindow = ({ chat, onBack }) => {
                   {Object.entries(reactionEmojis).map(([reaction, emoji]) => (
                     <button
                       key={reaction}
-                      onClick={() => addReaction(msg.id, reaction)}
+                      onClick={() => addReaction(msg.id, reaction as keyof MessageReactions)}
                       className="p-2 hover:bg-gray-100 rounded text-lg"
                     >
                       {emoji}
