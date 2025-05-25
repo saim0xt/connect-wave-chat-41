@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ArrowLeft, Phone, Video, Send, Plus, Mic, MicOff, Heart, ThumbsUp, Laugh, Angry, MoreVertical, Reply, Forward, Star, Edit3, Trash2, Copy, Search, Paperclip, Camera, MapPin, Smile, X, Check, CheckCheck, Play, Pause, Download, File, User, Clock, Shield, Eye, EyeOff } from 'lucide-react';
 import { Message, MessageReactions, Chat, User as UserType } from '../types/Message';
+import ChatOptionsMenu from './ChatOptionsMenu';
+import CallingInterface from './CallingInterface';
 
 interface EnhancedChatWindowProps {
   chat: Chat;
@@ -16,6 +18,10 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({ chat, onBack })
   const [showAttachMenu, setShowAttachMenu] = useState(false);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [disappearingTimer, setDisappearingTimer] = useState<number | null>(null);
+  const [showCalling, setShowCalling] = useState(false);
+  const [callingType, setCallingType] = useState<'voice' | 'video'>('voice');
+  const [isIncomingCall, setIsIncomingCall] = useState(false);
+  
   const [messages, setMessages] = useState<Message[]>([
     {
       id: 1,
@@ -81,6 +87,69 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({ chat, onBack })
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const recordingInterval = useRef<NodeJS.Timeout>();
+
+  // Call handlers
+  const handleVoiceCall = () => {
+    console.log('Starting voice call with', chat.name);
+    setCallingType('voice');
+    setShowCalling(true);
+    setIsIncomingCall(false);
+  };
+
+  const handleVideoCall = () => {
+    console.log('Starting video call with', chat.name);
+    setCallingType('video');
+    setShowCalling(true);
+    setIsIncomingCall(false);
+  };
+
+  const handleEndCall = () => {
+    console.log('Call ended');
+    setShowCalling(false);
+    setIsIncomingCall(false);
+  };
+
+  const handleAcceptCall = () => {
+    console.log('Call accepted');
+    setIsIncomingCall(false);
+  };
+
+  const handleDeclineCall = () => {
+    console.log('Call declined');
+    setShowCalling(false);
+    setIsIncomingCall(false);
+  };
+
+  // Options menu handlers
+  const handleContactInfo = () => {
+    console.log('Show contact info for', chat.name);
+  };
+
+  const handleChatSettings = () => {
+    console.log('Show chat settings for', chat.name);
+  };
+
+  const handleSearchMessages = () => {
+    setShowSearch(true);
+    console.log('Search messages in chat with', chat.name);
+  };
+
+  const handleMuteChat = () => {
+    console.log('Toggle mute for chat with', chat.name);
+  };
+
+  const handleClearChat = () => {
+    console.log('Clear chat with', chat.name);
+    setMessages([]);
+  };
+
+  const handleReportChat = () => {
+    console.log('Report chat with', chat.name);
+  };
+
+  const handleBlockContact = () => {
+    console.log('Block contact', chat.name);
+  };
 
   // Add click outside handler
   useEffect(() => {
@@ -223,6 +292,20 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({ chat, onBack })
     const remainingSeconds = seconds % 60;
     return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
   };
+
+  // Show calling interface if active
+  if (showCalling) {
+    return (
+      <CallingInterface
+        contact={{ name: chat.name, avatar: chat.avatar }}
+        isVideo={callingType === 'video'}
+        isIncoming={isIncomingCall}
+        onEndCall={handleEndCall}
+        onAcceptCall={handleAcceptCall}
+        onDeclineCall={handleDeclineCall}
+      />
+    );
+  }
 
   const renderMessage = (msg: Message) => {
     const isMe = msg.sender === 'me';
@@ -473,12 +556,24 @@ const EnhancedChatWindow: React.FC<EnhancedChatWindowProps> = ({ chat, onBack })
           <button onClick={() => setShowSearch(!showSearch)} className="p-3 hover:bg-white/20 rounded-full transition-colors">
             <Search className="w-5 h-5" />
           </button>
-          <button className="p-3 hover:bg-white/20 rounded-full transition-colors">
+          <button onClick={handleVideoCall} className="p-3 hover:bg-white/20 rounded-full transition-colors">
             <Video className="w-5 h-5" />
           </button>
-          <button className="p-3 hover:bg-white/20 rounded-full transition-colors">
+          <button onClick={handleVoiceCall} className="p-3 hover:bg-white/20 rounded-full transition-colors">
             <Phone className="w-5 h-5" />
           </button>
+          <ChatOptionsMenu
+            chat={chat}
+            onContactInfo={handleContactInfo}
+            onChatSettings={handleChatSettings}
+            onSearchMessages={handleSearchMessages}
+            onMuteChat={handleMuteChat}
+            onClearChat={handleClearChat}
+            onReportChat={handleReportChat}
+            onBlockContact={handleBlockContact}
+            onCall={handleVoiceCall}
+            onVideoCall={handleVideoCall}
+          />
         </div>
       </div>
 
