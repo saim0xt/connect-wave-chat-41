@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import { Search, Plus, Users, Phone, MessageSquare, Video } from 'lucide-react';
 import { Chat } from '../types/Message';
@@ -6,6 +7,7 @@ import CompactBottomSheet from './CompactBottomSheet';
 import CompactAddContact from './CompactAddContact';
 import CompactCreateGroup from './CompactCreateGroup';
 import { useCallContext } from '../App';
+import { ScrollArea } from './ui/scroll-area';
 
 interface ContactListProps {
   onSelectChat: (chat: Chat) => void;
@@ -148,7 +150,7 @@ const ContactList: React.FC<ContactListProps> = ({ onSelectChat }) => {
     <>
       <div className="h-full flex flex-col bg-white">
         {/* Search Bar */}
-        <div className="p-4 border-b">
+        <div className="p-4 border-b flex-shrink-0">
           <div className="relative">
             <Search className="absolute left-3 top-3 w-5 h-5 text-gray-400" />
             <input
@@ -162,7 +164,7 @@ const ContactList: React.FC<ContactListProps> = ({ onSelectChat }) => {
         </div>
 
         {/* Quick Actions */}
-        <div className="p-4 border-b bg-gray-50">
+        <div className="p-4 border-b bg-gray-50 flex-shrink-0">
           <div className="flex space-x-4">
             <button 
               onClick={handleAddContact}
@@ -181,8 +183,8 @@ const ContactList: React.FC<ContactListProps> = ({ onSelectChat }) => {
           </div>
         </div>
 
-        {/* Contact List */}
-        <div className="flex-1 overflow-y-auto">
+        {/* Contact List with ScrollArea */}
+        <ScrollArea className="flex-1">
           <div className="p-4">
             <h3 className="text-sm font-medium text-gray-500 uppercase tracking-wide mb-3">
               {filteredContacts.length} Contacts
@@ -239,7 +241,7 @@ const ContactList: React.FC<ContactListProps> = ({ onSelectChat }) => {
               </div>
             </div>
           ))}
-        </div>
+        </ScrollArea>
       </div>
 
       {/* Contact Info Dialog */}
