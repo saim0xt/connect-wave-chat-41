@@ -1,6 +1,5 @@
-
 import React, { useState } from 'react';
-import { MoreVertical, Settings, UserCheck, VolumeX, Trash2, AlertTriangle, Ban, Search, Star, Archive, Pin, Download, Volume2, Bell, BellOff, Image, FileText, Share } from 'lucide-react';
+import { MoreVertical, Settings, UserCheck, VolumeX, Trash2, AlertTriangle, Ban, Search, Star, Archive, Pin, Download, Volume2, Bell, BellOff, Image, FileText, Share, Zap, MessageSquare, Clock, Globe, Bot, Edit3 } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,6 +19,11 @@ import { Chat } from '../types/Message';
 import ContactInfoDialog from './ContactInfoDialog';
 import MediaGalleryDialog from './MediaGalleryDialog';
 import ChatSettingsDialog from './ChatSettingsDialog';
+import SmartReplyScreen from './ai/SmartReplyScreen';
+import ScheduleMessageScreen from './ai/ScheduleMessageScreen';
+import TranslateScreen from './ai/TranslateScreen';
+import AutoReplyScreen from './ai/AutoReplyScreen';
+import DraftManagerScreen from './ai/DraftManagerScreen';
 
 interface ChatOptionsMenuProps {
   chat: Chat;
@@ -53,6 +57,13 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
   const [showClearDialog, setShowClearDialog] = useState(false);
   const [showBlockDialog, setShowBlockDialog] = useState(false);
   const [showReportDialog, setShowReportDialog] = useState(false);
+  
+  // AI Tools States
+  const [showSmartReply, setShowSmartReply] = useState(false);
+  const [showScheduleMessage, setShowScheduleMessage] = useState(false);
+  const [showTranslate, setShowTranslate] = useState(false);
+  const [showAutoReply, setShowAutoReply] = useState(false);
+  const [showDraftManager, setShowDraftManager] = useState(false);
 
   const handleItemClick = (action: () => void) => {
     action();
@@ -137,6 +148,86 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
             </div>
           </DropdownMenuLabel>
           
+          <DropdownMenuSeparator />
+          
+          {/* AI Tools Section */}
+          <DropdownMenuLabel className="text-purple-600 font-semibold px-4 py-2 text-sm">
+            <div className="flex items-center space-x-2">
+              <Zap className="w-4 h-4" />
+              <span>AI Tools</span>
+            </div>
+          </DropdownMenuLabel>
+          
+          <DropdownMenuItem 
+            onClick={() => {
+              setShowSmartReply(true);
+              setIsOpen(false);
+            }}
+            className="flex items-center space-x-3 px-4 py-3 hover:bg-blue-50 transition-colors cursor-pointer"
+          >
+            <MessageSquare className="w-5 h-5 text-blue-600" />
+            <div>
+              <span className="font-medium">Smart Reply</span>
+              <p className="text-xs text-gray-500">AI-generated responses</p>
+            </div>
+          </DropdownMenuItem>
+          
+          <DropdownMenuItem 
+            onClick={() => {
+              setShowScheduleMessage(true);
+              setIsOpen(false);
+            }}
+            className="flex items-center space-x-3 px-4 py-3 hover:bg-green-50 transition-colors cursor-pointer"
+          >
+            <Clock className="w-5 h-5 text-green-600" />
+            <div>
+              <span className="font-medium">Schedule Message</span>
+              <p className="text-xs text-gray-500">Send messages later</p>
+            </div>
+          </DropdownMenuItem>
+          
+          <DropdownMenuItem 
+            onClick={() => {
+              setShowTranslate(true);
+              setIsOpen(false);
+            }}
+            className="flex items-center space-x-3 px-4 py-3 hover:bg-orange-50 transition-colors cursor-pointer"
+          >
+            <Globe className="w-5 h-5 text-orange-600" />
+            <div>
+              <span className="font-medium">Translate</span>
+              <p className="text-xs text-gray-500">Real-time translation</p>
+            </div>
+          </DropdownMenuItem>
+          
+          <DropdownMenuItem 
+            onClick={() => {
+              setShowAutoReply(true);
+              setIsOpen(false);
+            }}
+            className="flex items-center space-x-3 px-4 py-3 hover:bg-indigo-50 transition-colors cursor-pointer"
+          >
+            <Bot className="w-5 h-5 text-indigo-600" />
+            <div>
+              <span className="font-medium">Auto Reply</span>
+              <p className="text-xs text-gray-500">Intelligent responses</p>
+            </div>
+          </DropdownMenuItem>
+          
+          <DropdownMenuItem 
+            onClick={() => {
+              setShowDraftManager(true);
+              setIsOpen(false);
+            }}
+            className="flex items-center space-x-3 px-4 py-3 hover:bg-pink-50 transition-colors cursor-pointer"
+          >
+            <Edit3 className="w-5 h-5 text-pink-600" />
+            <div>
+              <span className="font-medium">Draft Manager</span>
+              <p className="text-xs text-gray-500">Manage saved drafts</p>
+            </div>
+          </DropdownMenuItem>
+
           <DropdownMenuSeparator />
           
           {/* Contact/Group Info */}
@@ -444,6 +535,37 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
           </div>
         </DialogContent>
       </Dialog>
+
+      {/* AI Tools Screens */}
+      <SmartReplyScreen
+        isOpen={showSmartReply}
+        onClose={() => setShowSmartReply(false)}
+        chat={chat}
+      />
+
+      <ScheduleMessageScreen
+        isOpen={showScheduleMessage}
+        onClose={() => setShowScheduleMessage(false)}
+        chat={chat}
+      />
+
+      <TranslateScreen
+        isOpen={showTranslate}
+        onClose={() => setShowTranslate(false)}
+        chat={chat}
+      />
+
+      <AutoReplyScreen
+        isOpen={showAutoReply}
+        onClose={() => setShowAutoReply(false)}
+        chat={chat}
+      />
+
+      <DraftManagerScreen
+        isOpen={showDraftManager}
+        onClose={() => setShowDraftManager(false)}
+        chat={chat}
+      />
     </>
   );
 };
