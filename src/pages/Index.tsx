@@ -60,12 +60,7 @@ const Index = () => {
             <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
             <span className="text-sm font-medium text-gray-700 hidden sm:inline">Online</span>
           </div>
-          <div className="text-center bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl px-3 py-2">
-            <p className="text-xs text-gray-500 font-medium">Unread</p>
-            <p className="text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-              {getUnreadCount('chats')}
-            </p>
-          </div>
+          
         </div>
       </div>
 
