@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Users, Radio, Share, Megaphone, UserPlus, Settings, Archive, Star } from 'lucide-react';
 import { ScrollArea } from './ui/scroll-area';
@@ -10,6 +9,7 @@ import CompactCreateChannel from './CompactCreateChannel';
 import CompactStarredMessages from './CompactStarredMessages';
 import CompactArchivedChats from './CompactArchivedChats';
 import CompactAppSettings from './CompactAppSettings';
+import CompactAdminPowers from './CompactAdminPowers';
 
 const CompactMoreActions: React.FC = () => {
   const [activeSheet, setActiveSheet] = useState<string | null>(null);
@@ -116,6 +116,16 @@ const CompactMoreActions: React.FC = () => {
         return <CompactArchivedChats />;
       case 'settings':
         return <CompactAppSettings />;
+      case 'admin':
+        return (
+          <CompactAdminPowers
+            isOpen={true}
+            onClose={() => setActiveSheet(null)}
+            groupName="Current Group"
+            participants={['Alice', 'Bob', 'Carol']}
+            currentUserRole="admin"
+          />
+        );
       default:
         return null;
     }

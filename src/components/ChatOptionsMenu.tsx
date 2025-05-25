@@ -28,6 +28,9 @@ import GroupFilesDialog from './GroupFilesDialog';
 import GroupEventScheduler from './GroupEventScheduler';
 import TemporaryAdminManager from './TemporaryAdminManager';
 import GroupInviteManager from './GroupInviteManager';
+import CompactAdminPowers from './CompactAdminPowers';
+import CompactGroupEventScheduler from './CompactGroupEventScheduler';
+import CompactGroupInviteManager from './CompactGroupInviteManager';
 
 interface ChatOptionsMenuProps {
   chat: Chat;
@@ -72,6 +75,7 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
   const [showGroupInviteManager, setShowGroupInviteManager] = useState(false);
   const [isPinned, setIsPinned] = useState(chat.pinned || false);
   const [isMuted, setIsMuted] = useState(chat.muted || false);
+  const [showAdminPowers, setShowAdminPowers] = useState(false);
 
   const handleItemClick = (action: () => void) => {
     action();
@@ -223,9 +227,22 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
           
           <DropdownMenuSeparator />
           
-          {/* Group-specific features */}
           {chat.isGroup && (
             <>
+              <DropdownMenuItem 
+                onClick={() => {
+                  setShowAdminPowers(true);
+                  setIsOpen(false);
+                }}
+                className="flex items-center space-x-3 px-4 py-3 hover:bg-purple-50 transition-colors cursor-pointer"
+              >
+                <Shield className="w-5 h-5 text-purple-600" />
+                <div>
+                  <span className="font-medium">Admin Powers</span>
+                  <p className="text-xs text-gray-500">Manage group and members</p>
+                </div>
+              </DropdownMenuItem>
+
               <DropdownMenuItem 
                 onClick={() => {
                   setShowGroupEventScheduler(true);
@@ -237,20 +254,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
                 <div>
                   <span className="font-medium">Schedule Event</span>
                   <p className="text-xs text-gray-500">Create group events with RSVP</p>
-                </div>
-              </DropdownMenuItem>
-
-              <DropdownMenuItem 
-                onClick={() => {
-                  setShowTempAdminManager(true);
-                  setIsOpen(false);
-                }}
-                className="flex items-center space-x-3 px-4 py-3 hover:bg-purple-50 transition-colors cursor-pointer"
-              >
-                <Shield className="w-5 h-5 text-purple-600" />
-                <div>
-                  <span className="font-medium">Temporary Admins</span>
-                  <p className="text-xs text-gray-500">Assign time-limited admin roles</p>
                 </div>
               </DropdownMenuItem>
 
@@ -314,7 +317,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
             </>
           )}
           
-          {/* AI Features Section */}
           <DropdownMenuItem 
             onClick={() => {
               setShowScheduleSend(true);
@@ -359,7 +361,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
           
           <DropdownMenuSeparator />
           
-          {/* Contact/Group Info */}
           <DropdownMenuItem 
             onClick={() => {
               setShowContactInfo(true);
@@ -374,7 +375,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
             </div>
           </DropdownMenuItem>
           
-          {/* Media and Files */}
           <DropdownMenuItem 
             onClick={() => {
               setShowMediaGallery(true);
@@ -389,7 +389,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
             </div>
           </DropdownMenuItem>
           
-          {/* Search Messages */}
           <DropdownMenuItem 
             onClick={() => handleItemClick(onSearchMessages)}
             className="flex items-center space-x-3 px-4 py-3 hover:bg-purple-50 transition-colors cursor-pointer"
@@ -403,7 +402,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
           
           <DropdownMenuSeparator />
           
-          {/* Chat Settings */}
           <DropdownMenuItem 
             onClick={() => {
               setShowChatSettings(true);
@@ -418,7 +416,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
             </div>
           </DropdownMenuItem>
           
-          {/* Chat Actions */}
           <DropdownMenuItem 
             onClick={handlePinToggle}
             className="flex items-center space-x-3 px-4 py-3 hover:bg-yellow-50 transition-colors cursor-pointer"
@@ -452,7 +449,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
             </div>
           </DropdownMenuItem>
           
-          {/* Export Chat */}
           <DropdownMenuItem 
             onClick={exportChatHistory}
             className="flex items-center space-x-3 px-4 py-3 hover:bg-teal-50 transition-colors cursor-pointer"
@@ -464,7 +460,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
             </div>
           </DropdownMenuItem>
           
-          {/* Share Contact */}
           <DropdownMenuItem 
             onClick={shareContact}
             className="flex items-center space-x-3 px-4 py-3 hover:bg-pink-50 transition-colors cursor-pointer"
@@ -478,7 +473,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
           
           <DropdownMenuSeparator />
           
-          {/* Notification Settings */}
           <DropdownMenuItem 
             onClick={handleMuteToggle}
             className="flex items-center space-x-3 px-4 py-3 hover:bg-orange-50 transition-colors cursor-pointer"
@@ -494,7 +488,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
           
           <DropdownMenuSeparator />
           
-          {/* Destructive Actions */}
           <DropdownMenuItem 
             onClick={() => setShowClearDialog(true)}
             className="flex items-center space-x-3 px-4 py-3 hover:bg-red-50 transition-colors cursor-pointer"
@@ -530,7 +523,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
         </DropdownMenuContent>
       </DropdownMenu>
 
-      {/* Dialogs */}
       <ContactInfoDialog
         isOpen={showContactInfo}
         onClose={() => setShowContactInfo(false)}
@@ -561,7 +553,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
         onUpdateSettings={handleUpdateChatSettings}
       />
 
-      {/* AI Feature Screens */}
       <ScheduleSendScreen
         isOpen={showScheduleSend}
         onClose={() => setShowScheduleSend(false)}
@@ -580,7 +571,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
         chatName={chat.name}
       />
 
-      {/* Confirmation Dialogs */}
       <Dialog open={showClearDialog} onOpenChange={setShowClearDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -609,7 +599,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
         </DialogContent>
       </Dialog>
 
-      {/* Block Contact Dialog */}
       <Dialog open={showBlockDialog} onOpenChange={setShowBlockDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -638,7 +627,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
         </DialogContent>
       </Dialog>
 
-      {/* Report Dialog */}
       <Dialog open={showReportDialog} onOpenChange={setShowReportDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
@@ -693,7 +681,6 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
         </DialogContent>
       </Dialog>
 
-      {/* New Feature Dialogs */}
       <ThreadView
         isOpen={showThreadView}
         onClose={() => setShowThreadView(false)}
@@ -729,6 +716,28 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
       />
 
       <GroupInviteManager
+        isOpen={showGroupInviteManager}
+        onClose={() => setShowGroupInviteManager(false)}
+        groupName={chat.name}
+        groupId={chat.id.toString()}
+      />
+
+      <CompactAdminPowers
+        isOpen={showAdminPowers}
+        onClose={() => setShowAdminPowers(false)}
+        groupName={chat.name}
+        participants={chat.participants || ['Alice Johnson', 'Bob Smith', 'Carol Davis']}
+        currentUserRole="admin"
+      />
+
+      <CompactGroupEventScheduler
+        isOpen={showGroupEventScheduler}
+        onClose={() => setShowGroupEventScheduler(false)}
+        groupName={chat.name}
+        onCreateEvent={handleCreateEvent}
+      />
+
+      <CompactGroupInviteManager
         isOpen={showGroupInviteManager}
         onClose={() => setShowGroupInviteManager(false)}
         groupName={chat.name}
