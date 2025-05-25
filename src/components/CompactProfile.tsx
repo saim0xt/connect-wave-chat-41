@@ -1,8 +1,15 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { User, Settings, Camera, Edit, Bell, Shield } from 'lucide-react';
+import CompactBottomSheet from './CompactBottomSheet';
+import CompactEditProfile from './CompactEditProfile';
+import CompactNotificationSettings from './CompactNotificationSettings';
+import CompactPrivacySettings from './CompactPrivacySettings';
+import CompactAccountSettings from './CompactAccountSettings';
 
 const CompactProfile: React.FC = () => {
+  const [activeSheet, setActiveSheet] = useState<string | null>(null);
+
   const profileActions = [
     {
       id: 'edit',
@@ -48,45 +55,83 @@ const CompactProfile: React.FC = () => {
 
   const handleAction = (actionId: string) => {
     console.log(`Profile action: ${actionId}`);
-    // TODO: Implement specific actions
+    
+    if (actionId === 'photo') {
+      // TODO: Handle photo upload
+      return;
+    }
+    
+    setActiveSheet(actionId);
+  };
+
+  const getSheetTitle = (sheetId: string) => {
+    const action = profileActions.find(a => a.id === sheetId);
+    return action?.title || '';
+  };
+
+  const renderSheetContent = (sheetId: string) => {
+    switch (sheetId) {
+      case 'edit':
+        return <CompactEditProfile />;
+      case 'notifications':
+        return <CompactNotificationSettings />;
+      case 'privacy':
+        return <CompactPrivacySettings />;
+      case 'settings':
+        return <CompactAccountSettings />;
+      default:
+        return null;
+    }
   };
 
   return (
-    <div className="p-4">
-      {/* Profile Header */}
-      <div className="flex items-center space-x-4 mb-6 p-3 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg">
-        <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
-          <User className="w-6 h-6 text-white" />
+    <>
+      <div className="p-4">
+        {/* Profile Header */}
+        <div className="flex items-center space-x-4 mb-6 p-3 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg">
+          <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center">
+            <User className="w-6 h-6 text-white" />
+          </div>
+          <div className="flex-1">
+            <h3 className="font-bold text-gray-900">John Doe</h3>
+            <p className="text-sm text-gray-600">Available</p>
+            <p className="text-xs text-gray-500">+1 (555) 123-4567</p>
+          </div>
         </div>
-        <div className="flex-1">
-          <h3 className="font-bold text-gray-900">John Doe</h3>
-          <p className="text-sm text-gray-600">Available</p>
-          <p className="text-xs text-gray-500">+1 (555) 123-4567</p>
+
+        {/* Actions */}
+        <div className="space-y-2">
+          {profileActions.map((action) => {
+            const IconComponent = action.icon;
+            return (
+              <button
+                key={action.id}
+                onClick={() => handleAction(action.id)}
+                className="w-full flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors"
+              >
+                <div className={`w-8 h-8 ${action.bgColor} rounded-full flex items-center justify-center`}>
+                  <IconComponent className={`w-4 h-4 ${action.color}`} />
+                </div>
+                <div className="flex-1 text-left">
+                  <h4 className="font-medium text-gray-900 text-sm">{action.title}</h4>
+                  <p className="text-xs text-gray-600">{action.description}</p>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* Actions */}
-      <div className="space-y-2">
-        {profileActions.map((action) => {
-          const IconComponent = action.icon;
-          return (
-            <button
-              key={action.id}
-              onClick={() => handleAction(action.id)}
-              className="w-full flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors"
-            >
-              <div className={`w-8 h-8 ${action.bgColor} rounded-full flex items-center justify-center`}>
-                <IconComponent className={`w-4 h-4 ${action.color}`} />
-              </div>
-              <div className="flex-1 text-left">
-                <h4 className="font-medium text-gray-900 text-sm">{action.title}</h4>
-                <p className="text-xs text-gray-600">{action.description}</p>
-              </div>
-            </button>
-          );
-        })}
-      </div>
-    </div>
+      {/* Individual Action Sheets */}
+      <CompactBottomSheet
+        isOpen={activeSheet !== null}
+        onClose={() => setActiveSheet(null)}
+        title={getSheetTitle(activeSheet || '')}
+        height="lg"
+      >
+        {activeSheet && renderSheetContent(activeSheet)}
+      </CompactBottomSheet>
+    </>
   );
 };
 

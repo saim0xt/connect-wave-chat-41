@@ -1,8 +1,11 @@
-
 import React, { useState } from 'react';
 import { Search, Plus, Users, Phone, MessageSquare, Video } from 'lucide-react';
 import { Chat } from '../types/Message';
 import ContactInfoDialog from './ContactInfoDialog';
+import CompactBottomSheet from './CompactBottomSheet';
+import CompactAddContact from './CompactAddContact';
+import CompactCreateGroup from './CompactCreateGroup';
+import { useCallContext } from '../App';
 
 interface ContactListProps {
   onSelectChat: (chat: Chat) => void;
@@ -12,6 +15,10 @@ const ContactList: React.FC<ContactListProps> = ({ onSelectChat }) => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedContact, setSelectedContact] = useState<Chat | null>(null);
   const [showContactInfo, setShowContactInfo] = useState(false);
+  const [showAddContactSheet, setShowAddContactSheet] = useState(false);
+  const [showNewGroupSheet, setShowNewGroupSheet] = useState(false);
+  
+  const { setIsInCall } = useCallContext();
 
   const contacts = [
     { 
@@ -83,23 +90,25 @@ const ContactList: React.FC<ContactListProps> = ({ onSelectChat }) => {
 
   const handleAddContact = () => {
     console.log('Opening add contact dialog');
-    // TODO: Open add contact dialog
+    setShowAddContactSheet(true);
   };
 
   const handleNewGroup = () => {
     console.log('Opening new group dialog');
-    // TODO: Open new group creation dialog
+    setShowNewGroupSheet(true);
   };
 
   const handleCall = (contact: Chat, e: React.MouseEvent) => {
     e.stopPropagation();
     console.log('Starting voice call with:', contact.name);
+    setIsInCall(true);
     // TODO: Implement call functionality
   };
 
   const handleVideoCall = (contact: Chat, e: React.MouseEvent) => {
     e.stopPropagation();
     console.log('Starting video call with:', contact.name);
+    setIsInCall(true);
     // TODO: Implement video call functionality
   };
 
@@ -217,6 +226,7 @@ const ContactList: React.FC<ContactListProps> = ({ onSelectChat }) => {
         </div>
       </div>
 
+      {/* Contact Info Dialog */}
       {selectedContact && (
         <ContactInfoDialog
           isOpen={showContactInfo}
@@ -230,6 +240,25 @@ const ContactList: React.FC<ContactListProps> = ({ onSelectChat }) => {
           onDelete={() => handleContactInfoAction('delete')}
         />
       )}
+
+      {/* Compact Bottom Sheets */}
+      <CompactBottomSheet
+        isOpen={showAddContactSheet}
+        onClose={() => setShowAddContactSheet(false)}
+        title="Add Contact"
+        height="md"
+      >
+        <CompactAddContact />
+      </CompactBottomSheet>
+
+      <CompactBottomSheet
+        isOpen={showNewGroupSheet}
+        onClose={() => setShowNewGroupSheet(false)}
+        title="Create Group"
+        height="lg"
+      >
+        <CompactCreateGroup />
+      </CompactBottomSheet>
     </>
   );
 };

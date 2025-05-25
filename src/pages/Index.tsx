@@ -6,7 +6,7 @@ import ContactList from '../components/ContactList';
 import ProfilePanel from '../components/ProfilePanel';
 import SettingsPanel from '../components/SettingsPanel';
 import EnhancedStatusPanel from '../components/EnhancedStatusPanel';
-import CallsPanel from '../components/CallsPanel';
+import EnhancedCallsPanel from '../components/EnhancedCallsPanel';
 import CallingInterface from '../components/CallingInterface';
 import { MessageSquare, Users, Settings, Phone, Camera, Zap } from 'lucide-react';
 import { Chat } from '../types/Message';
@@ -76,7 +76,7 @@ const Index = () => {
       case 'status':
         return <EnhancedStatusPanel />;
       case 'calls':
-        return <CallsPanel onStartCall={handleStartCall} />;
+        return <EnhancedCallsPanel onStartCall={handleStartCall} />;
       case 'contacts':
         return <ContactList onSelectChat={setSelectedChat} />;
       case 'profile':
