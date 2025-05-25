@@ -7,6 +7,7 @@ import CompactEditProfile from './CompactEditProfile';
 import CompactNotificationSettings from './CompactNotificationSettings';
 import CompactPrivacySettings from './CompactPrivacySettings';
 import CompactAccountSettings from './CompactAccountSettings';
+import CompactChangePhoto from './CompactChangePhoto';
 
 const CompactProfile: React.FC = () => {
   const [activeSheet, setActiveSheet] = useState<string | null>(null);
@@ -56,12 +57,6 @@ const CompactProfile: React.FC = () => {
 
   const handleAction = (actionId: string) => {
     console.log(`Profile action: ${actionId}`);
-    
-    if (actionId === 'photo') {
-      // TODO: Handle photo upload
-      return;
-    }
-    
     setActiveSheet(actionId);
   };
 
@@ -70,10 +65,26 @@ const CompactProfile: React.FC = () => {
     return action?.title || '';
   };
 
+  const getSheetHeight = (sheetId: string) => {
+    switch (sheetId) {
+      case 'edit':
+      case 'photo':
+        return 'lg';
+      case 'notifications':
+      case 'privacy':
+      case 'settings':
+        return 'xl';
+      default:
+        return 'lg';
+    }
+  };
+
   const renderSheetContent = (sheetId: string) => {
     switch (sheetId) {
       case 'edit':
         return <CompactEditProfile />;
+      case 'photo':
+        return <CompactChangePhoto />;
       case 'notifications':
         return <CompactNotificationSettings />;
       case 'privacy':
@@ -130,7 +141,7 @@ const CompactProfile: React.FC = () => {
         isOpen={activeSheet !== null}
         onClose={() => setActiveSheet(null)}
         title={getSheetTitle(activeSheet || '')}
-        height="lg"
+        height={getSheetHeight(activeSheet || '')}
       >
         {activeSheet && renderSheetContent(activeSheet)}
       </CompactBottomSheet>

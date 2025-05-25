@@ -9,6 +9,7 @@ import CompactInviteFriends from './CompactInviteFriends';
 import CompactCreateChannel from './CompactCreateChannel';
 import CompactStarredMessages from './CompactStarredMessages';
 import CompactArchivedChats from './CompactArchivedChats';
+import CompactAppSettings from './CompactAppSettings';
 
 const CompactMoreActions: React.FC = () => {
   const [activeSheet, setActiveSheet] = useState<string | null>(null);
@@ -74,18 +75,29 @@ const CompactMoreActions: React.FC = () => {
 
   const handleAction = (actionId: string) => {
     console.log(`Action triggered: ${actionId}`);
-    
-    if (actionId === 'settings') {
-      // TODO: Navigate to settings or trigger settings action
-      return;
-    }
-    
     setActiveSheet(actionId);
   };
 
   const getSheetTitle = (sheetId: string) => {
     const action = actions.find(a => a.id === sheetId);
     return action?.title || '';
+  };
+
+  const getSheetHeight = (sheetId: string) => {
+    switch (sheetId) {
+      case 'group':
+      case 'broadcast':
+      case 'settings':
+        return 'xl';
+      case 'channel':
+      case 'starred':
+      case 'archived':
+        return 'lg';
+      case 'invite':
+        return 'md';
+      default:
+        return 'lg';
+    }
   };
 
   const renderSheetContent = (sheetId: string) => {
@@ -102,6 +114,8 @@ const CompactMoreActions: React.FC = () => {
         return <CompactStarredMessages />;
       case 'archived':
         return <CompactArchivedChats />;
+      case 'settings':
+        return <CompactAppSettings />;
       default:
         return null;
     }
@@ -139,7 +153,7 @@ const CompactMoreActions: React.FC = () => {
         isOpen={activeSheet !== null}
         onClose={() => setActiveSheet(null)}
         title={getSheetTitle(activeSheet || '')}
-        height="lg"
+        height={getSheetHeight(activeSheet || '')}
       >
         {activeSheet && renderSheetContent(activeSheet)}
       </CompactBottomSheet>
