@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import { Search, Plus, Users, Phone, MessageSquare, Video } from 'lucide-react';
 import { Chat } from '../types/Message';
@@ -275,7 +274,7 @@ const ContactList: React.FC<ContactListProps> = ({ onSelectChat }) => {
         height="lg"
       >
         <CompactCreateGroup />
-      </CompactGroup>
+      </CompactBottomSheet>
     </>
   );
 };
