@@ -1,9 +1,11 @@
+
 import React, { useState } from 'react';
 import { Search, Camera, Edit, Pin, Archive, MoreVertical, Users, MessageCircle, Video, Phone, Plus, User } from 'lucide-react';
 import { Chat } from '../types/Message';
 import ChatContextMenu from './ChatContextMenu';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from './ui/dialog';
 import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
+import { ScrollArea } from './ui/scroll-area';
 import CompactNewChat from './CompactNewChat';
 import CompactProfile from './CompactProfile';
 import CompactMoreActions from './CompactMoreActions';
@@ -221,11 +223,13 @@ const ChatList: React.FC<ChatListProps> = ({
                     <Edit className="w-5 h-5" />
                   </button>
                 </DialogTrigger>
-                <DialogContent className="max-w-md max-h-[80vh] p-0">
-                  <DialogHeader className="p-4 border-b">
+                <DialogContent className="max-w-md h-[80vh] p-0 flex flex-col">
+                  <DialogHeader className="p-4 border-b flex-shrink-0">
                     <DialogTitle>New Chat</DialogTitle>
                   </DialogHeader>
-                  <CompactNewChat onSelectChat={handleNewChatSelect} />
+                  <ScrollArea className="flex-1">
+                    <CompactNewChat onSelectChat={handleNewChatSelect} />
+                  </ScrollArea>
                 </DialogContent>
               </Dialog>
 
@@ -238,11 +242,13 @@ const ChatList: React.FC<ChatListProps> = ({
                     <User className="w-5 h-5" />
                   </button>
                 </DialogTrigger>
-                <DialogContent className="max-w-md max-h-[70vh] p-0">
-                  <DialogHeader className="p-4 border-b">
+                <DialogContent className="max-w-md h-[70vh] p-0 flex flex-col">
+                  <DialogHeader className="p-4 border-b flex-shrink-0">
                     <DialogTitle>Profile</DialogTitle>
                   </DialogHeader>
-                  <CompactProfile />
+                  <ScrollArea className="flex-1">
+                    <CompactProfile />
+                  </ScrollArea>
                 </DialogContent>
               </Dialog>
 
@@ -255,11 +261,13 @@ const ChatList: React.FC<ChatListProps> = ({
                     <Plus className="w-5 h-5" />
                   </button>
                 </DialogTrigger>
-                <DialogContent className="max-w-md max-h-[80vh] p-0">
-                  <DialogHeader className="p-4 border-b">
+                <DialogContent className="max-w-md h-[80vh] p-0 flex flex-col">
+                  <DialogHeader className="p-4 border-b flex-shrink-0">
                     <DialogTitle>More Actions</DialogTitle>
                   </DialogHeader>
-                  <CompactMoreActions />
+                  <ScrollArea className="flex-1">
+                    <CompactMoreActions />
+                  </ScrollArea>
                 </DialogContent>
               </Dialog>
             </div>
@@ -312,7 +320,7 @@ const ChatList: React.FC<ChatListProps> = ({
         </div>
 
         {/* Chat List - Scrollable */}
-        <div className="flex-1 overflow-y-auto">
+        <ScrollArea className="flex-1">
           {pinnedChats.length > 0 && <div>
               <div className="px-4 py-2 bg-gradient-to-r from-purple-50 to-blue-50 border-b">
                 <div className="flex items-center space-x-2">
@@ -344,7 +352,7 @@ const ChatList: React.FC<ChatListProps> = ({
               <p className="text-lg font-bold">No chats found</p>
               <p className="text-sm">Try adjusting your search or filters</p>
             </div>}
-        </div>
+        </ScrollArea>
       </div>
     </>
   );
