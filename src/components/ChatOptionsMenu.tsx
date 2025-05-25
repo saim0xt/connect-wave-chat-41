@@ -58,6 +58,8 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
   const [showScheduleSend, setShowScheduleSend] = useState(false);
   const [showAutoReply, setShowAutoReply] = useState(false);
   const [showSummarizeChat, setShowSummarizeChat] = useState(false);
+  const [isPinned, setIsPinned] = useState(chat.pinned || false);
+  const [isMuted, setIsMuted] = useState(chat.muted || false);
 
   const handleItemClick = (action: () => void) => {
     action();
@@ -68,26 +70,64 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
     setShowClearDialog(false);
     onClearChat();
     setIsOpen(false);
+    console.log('Chat cleared for:', chat.name);
   };
 
   const handleBlockContact = () => {
     setShowBlockDialog(false);
     onBlockContact();
     setIsOpen(false);
+    console.log('Contact blocked:', chat.name);
   };
 
   const handleReportChat = () => {
     setShowReportDialog(false);
     onReportChat();
     setIsOpen(false);
+    console.log('Chat reported:', chat.name);
+  };
+
+  const handleMuteToggle = () => {
+    setIsMuted(!isMuted);
+    onMuteChat();
+    setIsOpen(false);
+    console.log('Mute toggled for:', chat.name, 'New state:', !isMuted);
+  };
+
+  const handlePinToggle = () => {
+    setIsPinned(!isPinned);
+    setIsOpen(false);
+    console.log('Pin toggled for:', chat.name, 'New state:', !isPinned);
+  };
+
+  const handleArchiveChat = () => {
+    setIsOpen(false);
+    console.log('Chat archived:', chat.name);
+  };
+
+  const handleViewStarredMessages = () => {
+    setIsOpen(false);
+    console.log('Viewing starred messages for:', chat.name);
   };
 
   const exportChatHistory = () => {
     console.log('Exporting chat history...');
+    const chatData = {
+      chatName: chat.name,
+      exportDate: new Date().toISOString(),
+      messages: [
+        { sender: 'System', message: 'Chat export for ' + chat.name, timestamp: new Date().toISOString() },
+        { sender: chat.name, message: 'Sample message from contact', timestamp: new Date().toISOString() },
+        { sender: 'You', message: 'Sample reply message', timestamp: new Date().toISOString() }
+      ],
+      totalMessages: 127,
+      participants: chat.isGroup ? chat.participants : [chat.name, 'You']
+    };
+
     const element = document.createElement('a');
-    const file = new Blob(['Chat history export for ' + chat.name + '\n\nThis is a sample export of your chat history.'], { type: 'text/plain' });
+    const file = new Blob([JSON.stringify(chatData, null, 2)], { type: 'application/json' });
     element.href = URL.createObjectURL(file);
-    element.download = `${chat.name}-chat-history.txt`;
+    element.download = `${chat.name}-chat-history-${new Date().toISOString().split('T')[0]}.json`;
     document.body.appendChild(element);
     element.click();
     document.body.removeChild(element);
@@ -95,21 +135,24 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
   };
 
   const shareContact = () => {
+    const shareData = {
+      title: `Contact: ${chat.name}`,
+      text: `Connect with ${chat.name} on ConnectWave`,
+      url: window.location.href
+    };
+
     if (navigator.share) {
-      navigator.share({
-        title: `Contact: ${chat.name}`,
-        text: `Connect with ${chat.name} on ConnectWave`,
-        url: window.location.href
-      }).catch(err => console.log('Error sharing:', err));
+      navigator.share(shareData).catch(err => console.log('Error sharing:', err));
     } else {
-      navigator.clipboard.writeText(`Connect with ${chat.name} on ConnectWave: ${window.location.href}`);
+      navigator.clipboard.writeText(`${shareData.text}: ${shareData.url}`);
+      console.log('Contact info copied to clipboard');
     }
     setIsOpen(false);
   };
 
   const handleUpdateChatSettings = (settings: any) => {
     console.log('Updating chat settings:', settings);
-    // Here you would typically update the chat settings in your state management
+    // Update chat settings in your state management system
   };
 
   return (
@@ -249,15 +292,21 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
           </DropdownMenuItem>
           
           {/* Chat Actions */}
-          <DropdownMenuItem className="flex items-center space-x-3 px-4 py-3 hover:bg-yellow-50 transition-colors cursor-pointer">
+          <DropdownMenuItem 
+            onClick={handlePinToggle}
+            className="flex items-center space-x-3 px-4 py-3 hover:bg-yellow-50 transition-colors cursor-pointer"
+          >
             <Pin className="w-5 h-5 text-yellow-600" />
             <div>
-              <span className="font-medium">{chat.pinned ? 'Unpin Chat' : 'Pin Chat'}</span>
+              <span className="font-medium">{isPinned ? 'Unpin Chat' : 'Pin Chat'}</span>
               <p className="text-xs text-gray-500">Keep at top of chat list</p>
             </div>
           </DropdownMenuItem>
           
-          <DropdownMenuItem className="flex items-center space-x-3 px-4 py-3 hover:bg-indigo-50 transition-colors cursor-pointer">
+          <DropdownMenuItem 
+            onClick={handleViewStarredMessages}
+            className="flex items-center space-x-3 px-4 py-3 hover:bg-indigo-50 transition-colors cursor-pointer"
+          >
             <Star className="w-5 h-5 text-indigo-600" />
             <div>
               <span className="font-medium">Starred Messages</span>
@@ -265,7 +314,10 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
             </div>
           </DropdownMenuItem>
           
-          <DropdownMenuItem className="flex items-center space-x-3 px-4 py-3 hover:bg-cyan-50 transition-colors cursor-pointer">
+          <DropdownMenuItem 
+            onClick={handleArchiveChat}
+            className="flex items-center space-x-3 px-4 py-3 hover:bg-cyan-50 transition-colors cursor-pointer"
+          >
             <Archive className="w-5 h-5 text-cyan-600" />
             <div>
               <span className="font-medium">Archive Chat</span>
@@ -301,14 +353,14 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
           
           {/* Notification Settings */}
           <DropdownMenuItem 
-            onClick={() => handleItemClick(onMuteChat)}
+            onClick={handleMuteToggle}
             className="flex items-center space-x-3 px-4 py-3 hover:bg-orange-50 transition-colors cursor-pointer"
           >
-            {chat.muted ? <Bell className="w-5 h-5 text-orange-600" /> : <BellOff className="w-5 h-5 text-orange-600" />}
+            {isMuted ? <Bell className="w-5 h-5 text-orange-600" /> : <BellOff className="w-5 h-5 text-orange-600" />}
             <div>
-              <span className="font-medium">{chat.muted ? 'Unmute' : 'Mute'} Notifications</span>
+              <span className="font-medium">{isMuted ? 'Unmute' : 'Mute'} Notifications</span>
               <p className="text-xs text-gray-500">
-                {chat.muted ? 'Turn on notifications' : 'Stop receiving notifications'}
+                {isMuted ? 'Turn on notifications' : 'Stop receiving notifications'}
               </p>
             </div>
           </DropdownMenuItem>

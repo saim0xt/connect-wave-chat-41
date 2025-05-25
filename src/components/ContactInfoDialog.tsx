@@ -1,9 +1,8 @@
 
 import React, { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Phone, Video, MessageSquare, Mail, Shield, Star, Calendar, Bell, BellOff, Trash2, Ban, Info, Search, Image } from 'lucide-react';
+import { User, Phone, Video, MessageSquare, Mail, MapPin, Calendar, Shield, Volume2, VolumeX, Trash2, Edit3, Star, Share, Settings } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Chat } from '../types/Message';
-import MediaGalleryDialog from './MediaGalleryDialog';
 
 interface ContactInfoDialogProps {
   isOpen: boolean;
@@ -28,176 +27,208 @@ const ContactInfoDialog: React.FC<ContactInfoDialogProps> = ({
   onBlock,
   onDelete
 }) => {
-  const [mediaGalleryOpen, setMediaGalleryOpen] = useState(false);
-  const [starred, setStarred] = useState(false);
+  const [showEdit, setShowEdit] = useState(false);
+  const [nickname, setNickname] = useState(chat.name);
 
-  const handleStarToggle = () => {
-    setStarred(!starred);
-    console.log(`${starred ? 'Removed from' : 'Added to'} favorites:`, chat.name);
+  const contactInfo = {
+    phone: '+1 (555) 123-4567',
+    email: 'contact@example.com',
+    location: 'San Francisco, CA',
+    joinDate: 'January 2023',
+    mutualContacts: 12,
+    sharedGroups: 3
   };
 
-  const handleSearchMessages = () => {
-    console.log('Searching messages with:', chat.name);
-    onClose();
+  const handleSaveNickname = () => {
+    console.log('Saving nickname:', nickname);
+    setShowEdit(false);
   };
 
-  const handleViewMedia = () => {
-    console.log('Opening media gallery for:', chat.name);
-    setMediaGalleryOpen(true);
+  const shareContact = () => {
+    if (navigator.share) {
+      navigator.share({
+        title: `Contact: ${chat.name}`,
+        text: `Connect with ${chat.name}`,
+        url: window.location.href
+      });
+    } else {
+      navigator.clipboard.writeText(`Contact: ${chat.name}`);
+    }
   };
 
   return (
-    <>
-      <Dialog open={isOpen} onOpenChange={onClose}>
-        <DialogContent className="max-w-sm max-h-[85vh] overflow-hidden p-0">
-          <div className="overflow-y-auto max-h-[85vh]">
-            <DialogHeader className="p-4 pb-2">
-              <DialogTitle className="text-center text-lg">Contact Info</DialogTitle>
-            </DialogHeader>
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-md max-h-[90vh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle className="flex items-center space-x-3">
+            <User className="w-6 h-6 text-blue-600" />
+            <span>{chat.isGroup ? 'Group Info' : 'Contact Info'}</span>
+          </DialogTitle>
+        </DialogHeader>
+
+        <div className="space-y-6">
+          {/* Profile Section */}
+          <div className="text-center">
+            <div className="w-24 h-24 mx-auto bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center mb-4">
+              <span className="text-white font-bold text-2xl">
+                {chat.name.split(' ').map(n => n[0]).join('').substring(0, 2)}
+              </span>
+            </div>
             
-            <div className="px-4 pb-4 space-y-4">
-              {/* Profile Section */}
-              <div className="text-center">
-                <div className="w-20 h-20 bg-gradient-to-r from-purple-500 to-blue-500 rounded-full flex items-center justify-center mx-auto mb-3">
-                  <span className="text-white font-bold text-xl">
-                    {chat.name.split(' ').map(n => n[0]).join('').substring(0, 2)}
-                  </span>
+            <div className="space-y-2">
+              {showEdit ? (
+                <div className="flex items-center space-x-2">
+                  <input
+                    value={nickname}
+                    onChange={(e) => setNickname(e.target.value)}
+                    className="flex-1 p-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-center"
+                    onKeyPress={(e) => e.key === 'Enter' && handleSaveNickname()}
+                  />
+                  <button
+                    onClick={handleSaveNickname}
+                    className="p-2 text-green-600 hover:bg-green-50 rounded-lg"
+                  >
+                    <Star className="w-4 h-4" />
+                  </button>
                 </div>
-                <h3 className="text-lg font-semibold">{chat.name}</h3>
-                <p className="text-gray-500 text-sm">
+              ) : (
+                <div className="flex items-center justify-center space-x-2">
+                  <h2 className="text-xl font-bold text-gray-900">{nickname}</h2>
+                  <button
+                    onClick={() => setShowEdit(true)}
+                    className="p-1 text-gray-400 hover:text-gray-600"
+                  >
+                    <Edit3 className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+              
+              <div className="flex items-center justify-center space-x-2">
+                <div className={`w-3 h-3 rounded-full ${chat.online ? 'bg-green-500' : 'bg-gray-400'}`}></div>
+                <span className="text-sm text-gray-600">
                   {chat.online ? 'Online' : 'Last seen 2 hours ago'}
-                </p>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="flex space-x-3 justify-center">
-                <button
-                  onClick={onCall}
-                  className="flex flex-col items-center p-3 bg-green-100 text-green-600 rounded-xl hover:bg-green-200 transition-colors flex-1"
-                >
-                  <Phone className="w-5 h-5 mb-1" />
-                  <span className="text-xs">Call</span>
-                </button>
-                <button
-                  onClick={onVideoCall}
-                  className="flex flex-col items-center p-3 bg-blue-100 text-blue-600 rounded-xl hover:bg-blue-200 transition-colors flex-1"
-                >
-                  <Video className="w-5 h-5 mb-1" />
-                  <span className="text-xs">Video</span>
-                </button>
-                <button
-                  onClick={onMessage}
-                  className="flex flex-col items-center p-3 bg-purple-100 text-purple-600 rounded-xl hover:bg-purple-200 transition-colors flex-1"
-                >
-                  <MessageSquare className="w-5 h-5 mb-1" />
-                  <span className="text-xs">Message</span>
-                </button>
-              </div>
-
-              {/* Media Section */}
-              <div className="space-y-2">
-                <button 
-                  onClick={handleViewMedia}
-                  className="w-full flex items-center space-x-3 p-3 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors text-left"
-                >
-                  <Image className="w-5 h-5 text-gray-600" />
-                  <div className="flex-1">
-                    <p className="font-medium text-sm">Media & Files</p>
-                    <p className="text-xs text-gray-500">Photos, videos, documents</p>
-                  </div>
-                  <span className="text-xs text-gray-400">24 items</span>
-                </button>
-              </div>
-
-              {/* Contact Details */}
-              <div className="space-y-3">
-                <div className="flex items-center space-x-3 p-2 bg-gray-50 rounded-lg">
-                  <Mail className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                  <div className="min-w-0">
-                    <p className="text-xs text-gray-600">Email</p>
-                    <p className="font-medium text-sm truncate">{chat.name.toLowerCase().replace(' ', '.')}@example.com</p>
-                  </div>
-                </div>
-                
-                <div className="flex items-center space-x-3 p-2 bg-gray-50 rounded-lg">
-                  <Phone className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                  <div>
-                    <p className="text-xs text-gray-600">Phone</p>
-                    <p className="font-medium text-sm">+1 (555) 123-4567</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center space-x-3 p-2 bg-gray-50 rounded-lg">
-                  <Calendar className="w-4 h-4 text-gray-400 flex-shrink-0" />
-                  <div>
-                    <p className="text-xs text-gray-600">Joined</p>
-                    <p className="font-medium text-sm">March 2023</p>
-                  </div>
-                </div>
-
-                {chat.encryptionKey && (
-                  <div className="flex items-center space-x-3 p-2 bg-green-50 rounded-lg">
-                    <Shield className="w-4 h-4 text-green-600 flex-shrink-0" />
-                    <div>
-                      <p className="text-xs text-green-600">End-to-end encrypted</p>
-                      <p className="text-xs text-gray-500">Messages are secured</p>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Quick Actions */}
-              <div className="space-y-1">
-                <button 
-                  onClick={handleSearchMessages}
-                  className="w-full flex items-center space-x-3 p-2 hover:bg-gray-50 rounded-lg transition-colors text-left"
-                >
-                  <Search className="w-4 h-4 text-gray-400" />
-                  <span className="text-sm">Search messages</span>
-                </button>
-
-                <button 
-                  onClick={onMute}
-                  className="w-full flex items-center space-x-3 p-2 hover:bg-gray-50 rounded-lg transition-colors text-left"
-                >
-                  {chat.muted ? <Bell className="w-4 h-4 text-gray-400" /> : <BellOff className="w-4 h-4 text-gray-400" />}
-                  <span className="text-sm">{chat.muted ? 'Unmute notifications' : 'Mute notifications'}</span>
-                </button>
-                
-                <button 
-                  onClick={handleStarToggle}
-                  className="w-full flex items-center space-x-3 p-2 hover:bg-gray-50 rounded-lg transition-colors text-left"
-                >
-                  <Star className={`w-4 h-4 ${starred ? 'fill-yellow-400 text-yellow-400' : 'text-gray-400'}`} />
-                  <span className="text-sm">{starred ? 'Remove from favorites' : 'Add to favorites'}</span>
-                </button>
-                
-                <button 
-                  onClick={onBlock}
-                  className="w-full flex items-center space-x-3 p-2 hover:bg-red-50 rounded-lg transition-colors text-left text-red-600"
-                >
-                  <Ban className="w-4 h-4" />
-                  <span className="text-sm">Block contact</span>
-                </button>
-                
-                <button 
-                  onClick={onDelete}
-                  className="w-full flex items-center space-x-3 p-2 hover:bg-red-50 rounded-lg transition-colors text-left text-red-600"
-                >
-                  <Trash2 className="w-4 h-4" />
-                  <span className="text-sm">Delete contact</span>
-                </button>
+                </span>
               </div>
             </div>
           </div>
-        </DialogContent>
-      </Dialog>
 
-      <MediaGalleryDialog
-        isOpen={mediaGalleryOpen}
-        onClose={() => setMediaGalleryOpen(false)}
-      />
-    </>
+          {/* Contact Details */}
+          <div className="space-y-4">
+            <h3 className="font-semibold text-gray-900">Contact Details</h3>
+            
+            <div className="space-y-3">
+              <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                <Phone className="w-5 h-5 text-gray-500" />
+                <div>
+                  <p className="text-sm font-medium text-gray-900">{contactInfo.phone}</p>
+                  <p className="text-xs text-gray-500">Mobile</p>
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                <Mail className="w-5 h-5 text-gray-500" />
+                <div>
+                  <p className="text-sm font-medium text-gray-900">{contactInfo.email}</p>
+                  <p className="text-xs text-gray-500">Email</p>
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                <MapPin className="w-5 h-5 text-gray-500" />
+                <div>
+                  <p className="text-sm font-medium text-gray-900">{contactInfo.location}</p>
+                  <p className="text-xs text-gray-500">Location</p>
+                </div>
+              </div>
+
+              <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
+                <Calendar className="w-5 h-5 text-gray-500" />
+                <div>
+                  <p className="text-sm font-medium text-gray-900">Joined {contactInfo.joinDate}</p>
+                  <p className="text-xs text-gray-500">Member since</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Connection Stats */}
+          <div className="grid grid-cols-2 gap-4">
+            <div className="text-center p-3 bg-blue-50 rounded-lg">
+              <p className="text-2xl font-bold text-blue-600">{contactInfo.mutualContacts}</p>
+              <p className="text-xs text-blue-800">Mutual Contacts</p>
+            </div>
+            <div className="text-center p-3 bg-green-50 rounded-lg">
+              <p className="text-2xl font-bold text-green-600">{contactInfo.sharedGroups}</p>
+              <p className="text-xs text-green-800">Shared Groups</p>
+            </div>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="grid grid-cols-3 gap-3">
+            <button
+              onClick={() => { onCall(); onClose(); }}
+              className="flex flex-col items-center space-y-2 p-4 bg-green-50 hover:bg-green-100 rounded-lg transition-colors"
+            >
+              <Phone className="w-6 h-6 text-green-600" />
+              <span className="text-sm font-medium text-green-700">Call</span>
+            </button>
+
+            <button
+              onClick={() => { onVideoCall(); onClose(); }}
+              className="flex flex-col items-center space-y-2 p-4 bg-blue-50 hover:bg-blue-100 rounded-lg transition-colors"
+            >
+              <Video className="w-6 h-6 text-blue-600" />
+              <span className="text-sm font-medium text-blue-700">Video</span>
+            </button>
+
+            <button
+              onClick={() => { onMessage(); onClose(); }}
+              className="flex flex-col items-center space-y-2 p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors"
+            >
+              <MessageSquare className="w-6 h-6 text-purple-600" />
+              <span className="text-sm font-medium text-purple-700">Message</span>
+            </button>
+          </div>
+
+          {/* Additional Actions */}
+          <div className="space-y-2">
+            <button
+              onClick={shareContact}
+              className="w-full flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors"
+            >
+              <Share className="w-5 h-5 text-gray-500" />
+              <span className="text-sm font-medium text-gray-700">Share Contact</span>
+            </button>
+
+            <button
+              onClick={() => { onMute(); onClose(); }}
+              className="w-full flex items-center space-x-3 p-3 hover:bg-gray-50 rounded-lg transition-colors"
+            >
+              {chat.muted ? <Volume2 className="w-5 h-5 text-gray-500" /> : <VolumeX className="w-5 h-5 text-gray-500" />}
+              <span className="text-sm font-medium text-gray-700">
+                {chat.muted ? 'Unmute' : 'Mute'} Notifications
+              </span>
+            </button>
+
+            <button
+              onClick={() => { onBlock(); onClose(); }}
+              className="w-full flex items-center space-x-3 p-3 hover:bg-red-50 rounded-lg transition-colors"
+            >
+              <Shield className="w-5 h-5 text-red-500" />
+              <span className="text-sm font-medium text-red-600">Block Contact</span>
+            </button>
+
+            <button
+              onClick={() => { onDelete(); onClose(); }}
+              className="w-full flex items-center space-x-3 p-3 hover:bg-red-50 rounded-lg transition-colors"
+            >
+              <Trash2 className="w-5 h-5 text-red-500" />
+              <span className="text-sm font-medium text-red-600">Delete Contact</span>
+            </button>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
   );
 };
 
