@@ -96,21 +96,6 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ onScreenChange }) => {
         <p className="text-gray-600">Join ConnectWave and start connecting</p>
       </div>
 
-      {/* Social Login Buttons */}
-      <div className="mb-6">
-        <SocialAuthButtons onAuthComplete={handleSocialAuth} />
-      </div>
-
-      {/* Divider */}
-      <div className="relative mb-6">
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t border-gray-200" />
-        </div>
-        <div className="relative flex justify-center text-sm">
-          <span className="px-2 bg-white text-gray-500">Or continue with email</span>
-        </div>
-      </div>
-
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Full Name */}
         <div className="space-y-2">
@@ -262,8 +247,23 @@ const RegisterScreen: React.FC<RegisterScreenProps> = ({ onScreenChange }) => {
         </Button>
       </form>
 
+      {/* Divider */}
+      <div className="relative my-6">
+        <div className="absolute inset-0 flex items-center">
+          <span className="w-full border-t border-gray-200" />
+        </div>
+        <div className="relative flex justify-center text-sm">
+          <span className="px-2 bg-white text-gray-500">Or sign up with</span>
+        </div>
+      </div>
+
+      {/* Social Login Buttons */}
+      <div className="mb-6">
+        <SocialAuthButtons onAuthComplete={handleSocialAuth} />
+      </div>
+
       {/* Sign In Link */}
-      <div className="text-center mt-6">
+      <div className="text-center">
         <span className="text-gray-600 text-sm">Already have an account? </span>
         <button
           onClick={() => onScreenChange('login')}
