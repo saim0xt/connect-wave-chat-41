@@ -346,6 +346,34 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
             <>
               <DropdownMenuItem 
                 onClick={() => {
+                  setShowAdminPowers(true);
+                  setIsOpen(false);
+                }}
+                className="flex items-center space-x-3 px-4 py-3 hover:bg-purple-50 transition-colors cursor-pointer"
+              >
+                <Shield className="w-5 h-5 text-purple-600" />
+                <div>
+                  <span className="font-medium">Admin Powers</span>
+                  <p className="text-xs text-gray-500">Manage group settings & members</p>
+                </div>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem 
+                onClick={() => {
+                  setShowGroupInviteManager(true);
+                  setIsOpen(false);
+                }}
+                className="flex items-center space-x-3 px-4 py-3 hover:bg-green-50 transition-colors cursor-pointer"
+              >
+                <QrCode className="w-5 h-5 text-green-600" />
+                <div>
+                  <span className="font-medium">Invite via Link/QR</span>
+                  <p className="text-xs text-gray-500">Share group invite</p>
+                </div>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem 
+                onClick={() => {
                   setShowGroupRoles(true);
                   setIsOpen(false);
                 }}
@@ -438,7 +466,7 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
                 <Folder className="w-5 h-5 text-orange-600" />
                 <div>
                   <span className="font-medium">Group Files</span>
-                  <p className="text-xs text-gray-500">Browse shared content</p>
+                  <p className="text-xs text-gray-500">Organized docs & files</p>
                 </div>
               </DropdownMenuItem>
               
@@ -514,7 +542,7 @@ const ChatOptionsMenu: React.FC<ChatOptionsMenuProps> = ({
             <Image className="w-5 h-5 text-green-600" />
             <div>
               <span className="font-medium">Media & Files</span>
-              <p className="text-xs text-gray-500">Photos, videos, documents</p>
+              <p className="text-xs text-gray-500">Photos, videos, quick access</p>
             </div>
           </DropdownMenuItem>
           
