@@ -1,12 +1,13 @@
 
 import React, { useState } from 'react';
-import { Eye, EyeOff, Mail, Lock, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, Loader2, Github } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/hooks/use-toast';
 import { AuthScreen } from './AuthContainer';
+import SocialAuthButtons from './SocialAuthButtons';
 
 interface LoginScreenProps {
   onScreenChange: (screen: AuthScreen) => void;
@@ -57,6 +58,21 @@ const LoginScreen: React.FC<LoginScreenProps> = ({ onScreenChange, onAuthComplet
       <div className="text-center mb-8">
         <h2 className="text-2xl font-bold text-gray-900 mb-2">Welcome back</h2>
         <p className="text-gray-600">Sign in to your ConnectWave account</p>
+      </div>
+
+      {/* Social Login Buttons */}
+      <div className="mb-6">
+        <SocialAuthButtons onAuthComplete={onAuthComplete} />
+      </div>
+
+      {/* Divider */}
+      <div className="relative mb-6">
+        <div className="absolute inset-0 flex items-center">
+          <span className="w-full border-t border-gray-200" />
+        </div>
+        <div className="relative flex justify-center text-sm">
+          <span className="px-2 bg-white text-gray-500">Or continue with email</span>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
