@@ -9,8 +9,7 @@ import EnhancedStatusPanel from '../components/EnhancedStatusPanel';
 import EnhancedCallsPanel from '../components/EnhancedCallsPanel';
 import CallingInterface from '../components/CallingInterface';
 import AuthContainer from '../components/auth/AuthContainer';
-import NetworkingHub from '../components/networking/NetworkingHub';
-import { MessageSquare, Users, Settings, Phone, Camera, Zap, Wifi } from 'lucide-react';
+import { MessageSquare, Users, Settings, Phone, Camera, Zap } from 'lucide-react';
 import { Chat } from '../types/Message';
 import { useCallContext } from '../App';
 
@@ -134,8 +133,6 @@ const Index = () => {
         return <EnhancedCallsPanel onStartCall={handleStartCall} />;
       case 'contacts':
         return <ContactList onSelectChat={setSelectedChat} />;
-      case 'networking':
-        return <NetworkingHub />;
       case 'profile':
         return <ProfilePanel />;
       case 'settings':
@@ -149,8 +146,7 @@ const Index = () => {
     const counts = {
       chats: 42,
       status: 8,
-      calls: 3,
-      networking: 5
+      calls: 3
     };
     return counts[viewId as keyof typeof counts] || 0;
   };
@@ -194,7 +190,7 @@ const Index = () => {
       {/* Bottom Navigation - Hidden during calls */}
       {!isInCall && (
         <div className="bg-white border-t px-2 py-2 flex-shrink-0">
-          <div className="flex justify-around items-center max-w-lg mx-auto">
+          <div className="flex justify-around items-center max-w-md mx-auto">
             {[
               {
                 id: 'chats',
@@ -218,12 +214,6 @@ const Index = () => {
                 id: 'contacts',
                 icon: Users,
                 label: 'Contacts'
-              },
-              {
-                id: 'networking',
-                icon: Wifi,
-                label: 'Network',
-                badge: getUnreadCount('networking')
               },
               {
                 id: 'settings',
