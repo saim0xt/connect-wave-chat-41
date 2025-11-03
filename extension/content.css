@@ -1,0 +1,4 @@
+/* Additional styles for content script */
+#titan-track-button * {
+  box-sizing: border-box;
+}
